@@ -1,0 +1,14 @@
+bin/
+obj/
+.vs/
+*.user
+*.suo
+*.nupkg
+TestResults/
+.idea/
+.vscode/
+artifacts/
+releases/
+
+# 开发期预览稿（非发布内容）
+outputs/*.html

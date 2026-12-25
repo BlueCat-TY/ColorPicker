@@ -1,0 +1,458 @@
+<Window x:Class="ColorPicker.App.MainWindow"
+        xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        xmlns:controls="clr-namespace:ColorPicker.App.Controls"
+        xmlns:views="clr-namespace:ColorPicker.App.Views"
+        xmlns:shell="clr-namespace:System.Windows.Shell;assembly=PresentationFramework"
+        Title="颜色选取器"
+        Icon="pack://application:,,,/ColorPicker;component/Assets/ColorPicker.ico"
+        Width="390"
+        MinWidth="390"
+        MaxWidth="390"
+        SizeToContent="Height"
+        WindowStyle="None"
+        AllowsTransparency="True"
+        Background="Transparent"
+        ResizeMode="NoResize"
+        ShowInTaskbar="True"
+        WindowStartupLocation="CenterScreen"
+        FontFamily="{StaticResource AppFontFamily}"
+        Foreground="{DynamicResource TextBrush}"
+        UseLayoutRounding="True"
+        SnapsToDevicePixels="True"
+        TextOptions.TextFormattingMode="Ideal"
+        TextOptions.TextRenderingMode="ClearType">
+    <shell:WindowChrome.WindowChrome>
+        <shell:WindowChrome CaptionHeight="0"
+                            ResizeBorderThickness="0"
+                            GlassFrameThickness="0"
+                            CornerRadius="22"
+                            UseAeroCaptionButtons="False" />
+    </shell:WindowChrome.WindowChrome>
+
+    <Grid Background="Transparent">
+        <Border x:Name="WindowCard"
+                Margin="12"
+                Padding="14"
+                CornerRadius="22"
+                Background="{DynamicResource CardBackgroundBrush}"
+                BorderBrush="{DynamicResource LineBrush}"
+                BorderThickness="1"
+                Effect="{DynamicResource WindowShadowEffect}"
+                RenderOptions.ClearTypeHint="Enabled">
+            <Grid>
+                <Grid.RowDefinitions>
+                    <RowDefinition Height="Auto" />
+                    <RowDefinition Height="Auto" />
+                </Grid.RowDefinitions>
+
+                <Grid x:Name="TopBar" Grid.Row="0" Height="30" Margin="0,0,0,10"
+                      Background="Transparent">
+                    <Grid.ColumnDefinitions>
+                        <ColumnDefinition Width="*" />
+                        <ColumnDefinition Width="Auto" />
+                        <ColumnDefinition Width="Auto" />
+                        <ColumnDefinition Width="Auto" />
+                    </Grid.ColumnDefinitions>
+
+                    <StackPanel Orientation="Horizontal" VerticalAlignment="Center">
+                        <Border x:Name="BrandIcon"
+                                Width="24"
+                                Height="24">
+                            <Viewbox Width="24" Height="24">
+                                <Canvas Width="256" Height="256">
+                                    <Path x:Name="BrandGlyph"
+                                          Fill="#F7E3B6"
+                                          Stroke="#B58A52"
+                                          StrokeThickness="7"
+                                          StrokeLineJoin="Round">
+                                        <Path.Data>
+                                            <CombinedGeometry GeometryCombineMode="Exclude">
+                                                <CombinedGeometry.Geometry1>
+                                                    <EllipseGeometry Center="128,128"
+                                                                     RadiusX="113"
+                                                                     RadiusY="112" />
+                                                </CombinedGeometry.Geometry1>
+                                                <CombinedGeometry.Geometry2>
+                                                    <EllipseGeometry Center="186,170"
+                                                                     RadiusX="26"
+                                                                     RadiusY="23" />
+                                                </CombinedGeometry.Geometry2>
+                                            </CombinedGeometry>
+                                        </Path.Data>
+                                    </Path>
+                                    <Ellipse Width="40" Height="40" Fill="#E53935" Canvas.Left="33.7" Canvas.Top="92.2" />
+                                    <Ellipse Width="40" Height="40" Fill="#FB8C00" Canvas.Left="59.1" Canvas.Top="49.8" />
+                                    <Ellipse Width="40" Height="40" Fill="#1E88E5" Canvas.Left="105.3" Canvas.Top="32" />
+                                    <Ellipse Width="40" Height="40" Fill="#43A047" Canvas.Left="152.7" Canvas.Top="46.5" />
+                                    <Ellipse Width="40" Height="40" Fill="#8E24AA" Canvas.Left="181.1" Canvas.Top="87" />
+                                </Canvas>
+                            </Viewbox>
+                        </Border>
+                        <controls:IconButton x:Name="BackButton"
+                                             Margin="-4,0,2,0"
+                                             Icon="{StaticResource IconChevronLeft}"
+                                             Style="{StaticResource IconButtonStyle}"
+                                             Visibility="Collapsed"
+                                             Click="BackButton_Click"
+                                             ToolTip="返回取色器"
+                                             AutomationProperties.Name="返回取色器"
+                                             shell:WindowChrome.IsHitTestVisibleInChrome="True" />
+                        <TextBlock x:Name="PageTitle"
+                                   Margin="7,0,0,0"
+                                   Text="颜色选取器"
+                                   Foreground="{DynamicResource TextBrush}"
+                                   FontSize="13.5"
+                                   FontWeight="Bold"
+                                   VerticalAlignment="Center" />
+                    </StackPanel>
+
+                    <StackPanel Grid.Column="1" Orientation="Horizontal" VerticalAlignment="Center">
+                        <controls:IconButton x:Name="PinButton"
+                                             Margin="1,0"
+                                             Icon="{StaticResource IconPin}"
+                                             Style="{StaticResource IconButtonStyle}"
+                                             Click="PinButton_Click"
+                                             AutomationProperties.Name="窗口置顶"
+                                             shell:WindowChrome.IsHitTestVisibleInChrome="True" />
+                        <controls:IconButton x:Name="QuickThemeButton"
+                                             Margin="1,0"
+                                             Icon="{StaticResource IconMoon}"
+                                             Style="{StaticResource IconButtonStyle}"
+                                             Click="QuickThemeButton_Click"
+                                             AutomationProperties.Name="切换深色模式"
+                                             shell:WindowChrome.IsHitTestVisibleInChrome="True" />
+                        <controls:IconButton x:Name="SettingsButton"
+                                             Margin="1,0"
+                                             Icon="{StaticResource IconSettings}"
+                                             Style="{StaticResource IconButtonStyle}"
+                                             Click="SettingsButton_Click"
+                                             AutomationProperties.Name="设置"
+                                             shell:WindowChrome.IsHitTestVisibleInChrome="True" />
+                    </StackPanel>
+
+                    <Border x:Name="TitleDivider"
+                            Grid.Column="2"
+                            Width="1.5"
+                            Height="18"
+                            Margin="8,0,7,0"
+                            VerticalAlignment="Center"
+                            Background="{DynamicResource TitleDividerBrush}" />
+
+                    <StackPanel Grid.Column="3" Orientation="Horizontal" VerticalAlignment="Center">
+                        <controls:IconButton x:Name="MinimizeButton"
+                                             Margin="1,0"
+                                             Icon="{StaticResource IconMinus}"
+                                             Style="{StaticResource IconButtonStyle}"
+                                             Click="MinimizeButton_Click"
+                                             AutomationProperties.Name="最小化"
+                                             shell:WindowChrome.IsHitTestVisibleInChrome="True" />
+                        <controls:IconButton x:Name="CloseButton"
+                                             Margin="1,0"
+                                             Icon="{StaticResource IconX}"
+                                             Style="{StaticResource CloseIconButtonStyle}"
+                                             Click="CloseButton_Click"
+                                             AutomationProperties.Name="关闭"
+                                             shell:WindowChrome.IsHitTestVisibleInChrome="True" />
+                    </StackPanel>
+                </Grid>
+
+                <Border x:Name="SettingsHeaderDivider"
+                        Grid.Row="0"
+                        Height="1"
+                        Margin="0,0,0,4"
+                        VerticalAlignment="Bottom"
+                        Background="{DynamicResource SettingsDividerBrush}"
+                        Visibility="Collapsed"
+                        IsHitTestVisible="False" />
+
+                <Grid x:Name="MainView" Grid.Row="1">
+                    <Grid.RowDefinitions>
+                        <RowDefinition Height="96" />
+                        <RowDefinition Height="Auto" />
+                        <RowDefinition Height="Auto" />
+                        <RowDefinition Height="Auto" />
+                    </Grid.RowDefinitions>
+
+                    <Grid Grid.Row="0" Height="96">
+                        <Border x:Name="PreviewShadow"
+                                CornerRadius="14"
+                                Background="{Binding Background, ElementName=PreviewSurface}"
+                                Effect="{DynamicResource PreviewSurfaceShadowEffect}"
+                                IsHitTestVisible="False" />
+                        <Border x:Name="PreviewSurface"
+                                Height="96"
+                                CornerRadius="14"
+                                Background="#808080"
+                                ClipToBounds="True">
+                        <Grid>
+                            <Canvas Width="336"
+                                    Height="96"
+                                    IsHitTestVisible="False">
+                                <Canvas.Clip>
+                                    <RectangleGeometry Rect="0,0,336,96" RadiusX="14" RadiusY="14" />
+                                </Canvas.Clip>
+                                <Border x:Name="PreviewDecorRing"
+                                        Canvas.Left="228"
+                                        Canvas.Top="-62"
+                                        Width="152"
+                                        Height="152"
+                                        CornerRadius="38"
+                                        BorderBrush="{DynamicResource PreviewDecorRingBrush}"
+                                        BorderThickness="1"
+                                        RenderTransformOrigin="0.5,0.5">
+                                    <Border.RenderTransform>
+                                        <RotateTransform Angle="28" />
+                                    </Border.RenderTransform>
+                                </Border>
+                            </Canvas>
+
+                            <Grid Margin="16,10,14,12">
+                                <Grid.RowDefinitions>
+                                    <RowDefinition Height="Auto" />
+                                    <RowDefinition Height="*" />
+                                </Grid.RowDefinitions>
+                                <TextBlock Grid.Row="0"
+                                           Text="当前颜色"
+                                           Foreground="{DynamicResource PreviewTextBrush}"
+                                           FontSize="11"
+                                           FontWeight="SemiBold"
+                                           Opacity="0.74"
+                                           HorizontalAlignment="Left"
+                                           VerticalAlignment="Top" />
+                                <Grid x:Name="ColorInputHost" Grid.Row="1"
+                                      HorizontalAlignment="Left"
+                                      VerticalAlignment="Bottom"
+                                      Margin="0,6,0,3">
+                                    <TextBox x:Name="ColorValueInput"
+                                             Grid.Column="0"
+                                             Width="164"
+                                             Padding="0,0,24,0"
+                                             Text="#808080"
+                                             IsReadOnly="False"
+                                             IsTabStop="True"
+                                             Focusable="True"
+                                             FocusVisualStyle="{x:Null}"
+                                             AcceptsReturn="False"
+                                             TextWrapping="NoWrap"
+                                             BorderThickness="0"
+                                             BorderBrush="Transparent"
+                                             Background="Transparent"
+                                             Foreground="{DynamicResource PreviewTextBrush}"
+                                             CaretBrush="{DynamicResource PreviewCaretBrush}"
+                                             SelectionBrush="{DynamicResource PreviewSelectionBrush}"
+                                             SelectionOpacity="1"
+                                             FontSize="28"
+                                             FontWeight="Bold"
+                                             TextAlignment="Left"
+                                             VerticalContentAlignment="Bottom"
+                                             Typography.NumeralAlignment="Tabular" />
+                                    <Border x:Name="ColorInputUnderline"
+                                            Grid.Column="0"
+                                            Height="2"
+                                            Width="164"
+                                            HorizontalAlignment="Left"
+                                            VerticalAlignment="Bottom"
+                                            Background="Transparent"
+                                            IsHitTestVisible="False" />
+                                    <controls:IconButton x:Name="ClearColorInputButton"
+                                                         Grid.Column="1"
+                                                         Width="20"
+                                                         Height="20"
+                                                         HorizontalAlignment="Right"
+                                                         Margin="0,0,3,0"
+                                                         Icon="{StaticResource IconX}"
+                                                         Style="{StaticResource ColorClearButtonStyle}"
+                                                         Visibility="Collapsed"
+                                                         Click="ClearColorInputButton_Click"
+                                                         AutomationProperties.Name="清空当前颜色" />
+                                </Grid>
+
+                                <controls:PickButton x:Name="EyedropperButton"
+                                                     Grid.Row="1"
+                                                     HorizontalAlignment="Right"
+                                                     VerticalAlignment="Bottom"
+                                                     Margin="0,0,0,3"
+                                                     Icon="{StaticResource IconPipette}"
+                                                     Label="吸取颜色"
+                                                     Style="{StaticResource PickButtonStyle}"
+                                                     AutomationProperties.Name="吸取颜色"
+                                                     Click="EyedropperButton_Click" />
+                            </Grid>
+                        </Grid>
+                        </Border>
+                    </Grid>
+
+                    <Grid x:Name="ScaleSection" Grid.Row="1" Margin="2,12,2,0">
+                        <Grid.RowDefinitions>
+                            <RowDefinition Height="Auto" />
+                            <RowDefinition Height="Auto" />
+                        </Grid.RowDefinitions>
+
+                        <Grid Grid.Row="0" Margin="0,0,0,6">
+                            <Grid.ColumnDefinitions>
+                                <ColumnDefinition Width="*" />
+                                <ColumnDefinition Width="Auto" />
+                            </Grid.ColumnDefinitions>
+                            <StackPanel Orientation="Horizontal" VerticalAlignment="Center">
+                                <TextBlock Style="{StaticResource SectionTitleTextStyle}"
+                                           VerticalAlignment="Center">
+                                    <Run Text="色阶" />
+                                    <Run Text=" · "
+                                         Foreground="{DynamicResource MutedBrush}"
+                                         FontWeight="Normal" />
+                                    <Run Text="20档"
+                                         Foreground="{DynamicResource MutedBrush}"
+                                         FontFamily="{DynamicResource ValuesFontFamily}"
+                                         FontSize="11"
+                                         FontWeight="SemiBold" />
+                                </TextBlock>
+                            </StackPanel>
+                            <TextBlock Grid.Column="1"
+                                       Text="拖动选择"
+                                       Style="{StaticResource NoteTextStyle}"
+                                       VerticalAlignment="Center" />
+                        </Grid>
+
+                        <controls:ShadeRail x:Name="ShadeRail"
+                                            Grid.Row="1"
+                                            Height="46"
+                                            AutomationProperties.Name="连续色阶，20 个取色位置，三角标记为基准色" />
+                    </Grid>
+
+                    <Border x:Name="FormatsCard"
+                            Grid.Row="2"
+                            Height="118"
+                            Margin="0,11,0,0"
+                            CornerRadius="14"
+                            Background="{DynamicResource FormatsCardBrush}"
+                            BorderBrush="{DynamicResource FormatsCardBorderBrush}"
+                            BorderThickness="1">
+                        <Grid>
+                            <Grid.RowDefinitions>
+                                <RowDefinition Height="38" />
+                                <RowDefinition Height="1" />
+                                <RowDefinition Height="38" />
+                                <RowDefinition Height="1" />
+                                <RowDefinition Height="38" />
+                            </Grid.RowDefinitions>
+
+                            <Border Grid.Row="0">
+                                <Grid Margin="14,0,8,0">
+                                    <Grid.ColumnDefinitions>
+                                        <ColumnDefinition Width="42" />
+                                        <ColumnDefinition Width="*" />
+                                        <ColumnDefinition Width="32" />
+                                    </Grid.ColumnDefinitions>
+                                    <TextBlock Text="HEX"
+                                               Style="{StaticResource FormatLabelTextStyle}"
+                                               VerticalAlignment="Center" />
+                                    <TextBlock Grid.Column="1"
+                                               Margin="8,0"
+                                               x:Name="HexValueText"
+                                               Text="#808080"
+                                               Style="{StaticResource FormatValueTextStyle}"
+                                               Typography.NumeralAlignment="Tabular" />
+                                    <controls:IconButton Grid.Column="2"
+                                                         Icon="{StaticResource IconCopy}"
+                                                         Style="{StaticResource CopyIconButtonStyle}"
+                                                         Tag="复制 HEX"
+                                                         AutomationProperties.Name="复制 HEX"
+                                                         Click="CopyButton_Click" />
+                                </Grid>
+                            </Border>
+
+                            <Border Grid.Row="2">
+                                <Grid Margin="14,0,8,0">
+                                    <Grid.ColumnDefinitions>
+                                        <ColumnDefinition Width="42" />
+                                        <ColumnDefinition Width="*" />
+                                        <ColumnDefinition Width="32" />
+                                    </Grid.ColumnDefinitions>
+                                    <TextBlock Text="RGB"
+                                               Style="{StaticResource FormatLabelTextStyle}"
+                                               VerticalAlignment="Center" />
+                                    <TextBlock Grid.Column="1"
+                                               Margin="8,0"
+                                               x:Name="RgbValueText"
+                                               Text="rgb(128, 128, 128)"
+                                               Style="{StaticResource FormatValueTextStyle}"
+                                               Typography.NumeralAlignment="Tabular" />
+                                    <controls:IconButton Grid.Column="2"
+                                                         Icon="{StaticResource IconCopy}"
+                                                         Style="{StaticResource CopyIconButtonStyle}"
+                                                         Tag="复制 RGB"
+                                                         AutomationProperties.Name="复制 RGB"
+                                                         Click="CopyButton_Click" />
+                                </Grid>
+                            </Border>
+
+                            <Border Grid.Row="4">
+                                <Grid Margin="14,0,8,0">
+                                    <Grid.ColumnDefinitions>
+                                        <ColumnDefinition Width="42" />
+                                        <ColumnDefinition Width="*" />
+                                        <ColumnDefinition Width="32" />
+                                    </Grid.ColumnDefinitions>
+                                    <TextBlock Text="HSL"
+                                               Style="{StaticResource FormatLabelTextStyle}"
+                                               VerticalAlignment="Center" />
+                                    <TextBlock Grid.Column="1"
+                                               Margin="8,0"
+                                               x:Name="HslValueText"
+                                               Text="hsl(0, 0%, 50%)"
+                                               Style="{StaticResource FormatValueTextStyle}"
+                                               Typography.NumeralAlignment="Tabular" />
+                                    <controls:IconButton Grid.Column="2"
+                                                         Icon="{StaticResource IconCopy}"
+                                                         Style="{StaticResource CopyIconButtonStyle}"
+                                                         Tag="复制 HSL"
+                                                         AutomationProperties.Name="复制 HSL"
+                                                         Click="CopyButton_Click" />
+                                </Grid>
+                            </Border>
+
+                            <Border Grid.Row="1"
+                                    Background="{DynamicResource FormatsCardDividerBrush}"
+                                    IsHitTestVisible="False" />
+                            <Border Grid.Row="3"
+                                    Background="{DynamicResource FormatsCardDividerBrush}"
+                                    IsHitTestVisible="False" />
+                        </Grid>
+                    </Border>
+
+                    <Grid x:Name="HistorySection" Grid.Row="3" Margin="2,12,2,0">
+                        <Grid.RowDefinitions>
+                            <RowDefinition Height="Auto" />
+                            <RowDefinition Height="Auto" />
+                        </Grid.RowDefinitions>
+                        <Grid Grid.Row="0">
+                            <Grid.ColumnDefinitions>
+                                <ColumnDefinition Width="*" />
+                                <ColumnDefinition Width="Auto" />
+                            </Grid.ColumnDefinitions>
+                            <TextBlock Text="历史颜色" Style="{StaticResource SectionTitleTextStyle}" />
+                            <TextBlock x:Name="HistoryCountText"
+                                       Grid.Column="1"
+                                       Text="11 / 11"
+                                       Style="{StaticResource HistoryCountTextStyle}"
+                                       VerticalAlignment="Center" />
+                        </Grid>
+                        <controls:HistoryStrip x:Name="HistoryStrip"
+                                               Grid.Row="1"
+                                               Height="26"
+                                               Margin="0,6,0,0"
+                                               AutomationProperties.Name="历史颜色" />
+                    </Grid>
+                </Grid>
+
+                <Border x:Name="SettingsSurface"
+                        Grid.Row="1"
+                        Background="{DynamicResource SettingsBackgroundBrush}"
+                        Visibility="Collapsed">
+                    <views:SettingsView x:Name="SettingsPanel" />
+                </Border>
+            </Grid>
+        </Border>
+    </Grid>
+</Window>

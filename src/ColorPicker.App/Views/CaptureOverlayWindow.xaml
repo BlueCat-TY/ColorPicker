@@ -1,0 +1,128 @@
+<Window x:Class="ColorPicker.App.Views.CaptureOverlayWindow"
+        xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        Title="屏幕取色"
+        Width="800"
+        Height="600"
+        WindowStyle="None"
+        ResizeMode="NoResize"
+        ShowInTaskbar="False"
+        ShowActivated="False"
+        Topmost="True"
+        AllowsTransparency="False"
+        Background="Black"
+        Focusable="True"
+        Opacity="0"
+        Cursor="Cross"
+        MouseMove="OnMouseMove"
+        PreviewMouseWheel="OnPreviewMouseWheel"
+        MouseLeftButtonDown="OnMouseLeftButtonDown"
+        PreviewMouseRightButtonDown="OnPreviewMouseRightButtonDown"
+        PreviewMouseRightButtonUp="OnPreviewMouseRightButtonUp"
+        MouseLeave="OnMouseLeave"
+        PreviewKeyDown="OnPreviewKeyDown">
+    <Grid x:Name="Root" ClipToBounds="True">
+        <Image x:Name="ScreenshotImage"
+               Stretch="Fill"
+               SnapsToDevicePixels="True"
+               RenderOptions.BitmapScalingMode="NearestNeighbor" />
+
+        <Canvas x:Name="OverlayCanvas" IsHitTestVisible="False">
+            <Line x:Name="VerticalShadow"
+                  Stroke="#A0000000"
+                  StrokeThickness="3"
+                  Visibility="Collapsed" />
+            <Line x:Name="HorizontalShadow"
+                  Stroke="#A0000000"
+                  StrokeThickness="3"
+                  Visibility="Collapsed" />
+            <Line x:Name="VerticalGuide"
+                  Stroke="#FFFFFFFF"
+                  StrokeThickness="1"
+                  Visibility="Collapsed" />
+            <Line x:Name="HorizontalGuide"
+                  Stroke="#FFFFFFFF"
+                  StrokeThickness="1"
+                  Visibility="Collapsed" />
+
+            <Grid x:Name="SampleMarker"
+                  Width="17"
+                  Height="17"
+                  Visibility="Collapsed">
+                <Border x:Name="SampleMarkerHalo"
+                        Margin="-2"
+                        BorderThickness="3.5"
+                        CornerRadius="3" />
+                <Border x:Name="SampleMarkerPrimary"
+                        BorderThickness="1.5"
+                        CornerRadius="2" />
+            </Grid>
+
+            <Border x:Name="MagnifierPanel"
+                    Width="146"
+                    Padding="8"
+                    Background="#E61A1A1A"
+                    BorderBrush="#55FFFFFF"
+                    BorderThickness="1"
+                    CornerRadius="8"
+                    Visibility="Collapsed">
+                <Border.Effect>
+                    <DropShadowEffect BlurRadius="18"
+                                      ShadowDepth="4"
+                                      Opacity="0.45"
+                                      Color="Black" />
+                </Border.Effect>
+                <StackPanel>
+                    <Grid x:Name="MagnifierGrid"
+                          Width="130"
+                          Height="130"
+                          ClipToBounds="True">
+                        <Image x:Name="MagnifierImage"
+                               Stretch="Fill"
+                               RenderOptions.BitmapScalingMode="NearestNeighbor" />
+                        <Canvas>
+                            <Grid x:Name="MagnifierMarker"
+                                  Width="8"
+                                  Height="8">
+                                <Border x:Name="MagnifierMarkerHalo"
+                                        Margin="-1.5"
+                                        BorderThickness="3"
+                                        CornerRadius="2" />
+                                <Border x:Name="MagnifierMarkerPrimary"
+                                        BorderThickness="1.5"
+                                        CornerRadius="1" />
+                            </Grid>
+                        </Canvas>
+                    </Grid>
+                    <TextBlock x:Name="MagnifierHexText"
+                               Margin="0,7,0,0"
+                               HorizontalAlignment="Center"
+                               Foreground="White"
+                               FontFamily="{DynamicResource ValuesFontFamily}"
+                               FontSize="14"
+                               FontWeight="SemiBold" />
+                    <StackPanel x:Name="MagnifierHintPanel"
+                                Margin="0,5,0,0"
+                                HorizontalAlignment="Center"
+                                Orientation="Horizontal">
+                        <TextBlock x:Name="MagnifierWheelHint"
+                                   Text="鼠标滚轮可放大预览窗口"
+                                   HorizontalAlignment="Center"
+                                   Foreground="#CCFFFFFF"
+                                   FontFamily="{DynamicResource AppFontFamily}"
+                                   FontSize="10"
+                                   TextWrapping="NoWrap" />
+                        <TextBlock x:Name="MagnifierArrowHint"
+                                   Text="键盘方向键可逐像素位移"
+                                   Margin="8,0,0,0"
+                                   HorizontalAlignment="Center"
+                                   Foreground="#CCFFFFFF"
+                                   FontFamily="{DynamicResource AppFontFamily}"
+                                   FontSize="10"
+                                   TextWrapping="NoWrap" />
+                    </StackPanel>
+                </StackPanel>
+            </Border>
+        </Canvas>
+    </Grid>
+</Window>
