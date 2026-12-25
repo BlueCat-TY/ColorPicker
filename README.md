@@ -7,11 +7,29 @@ Windows 10 / 11 x64 桌面屏幕取色工具，采用 WPF 编写，默认单文�
 </p>
 
 <p align="center">
+  <a href="#下载与安装">下载与安装</a> ·
   <a href="#界面预览">界面预览</a> ·
   <a href="#功能特性">功能特性</a> ·
-  <a href="#下载与安装">下载与安装</a> ·
   <a href="#从源码构建">从源码构建</a>
 </p>
+
+## 下载与安装
+
+在 GitHub 仓库的 [**Releases**](https://github.com/BlueCat-TY/ColorPicker/releases/latest) 页面选择需要的版本，或直接点击下方链接下载：
+
+| 文件 | 大小参考 | 运行要求 |
+| --- | --- | --- |
+| [`ColorPicker-1.0.0-win-x64.zip`](https://github.com/BlueCat-TY/ColorPicker/releases/download/v1.0.0/ColorPicker-1.0.0-win-x64.zip) | 约 0.28 MB | 需要已安装 .NET 10 Desktop Runtime x64 |
+| [`ColorPicker-1.0.0-win-x64-self-contained.zip`](https://github.com/BlueCat-TY/ColorPicker/releases/download/v1.0.0/ColorPicker-1.0.0-win-x64-self-contained.zip) | 约 66.62 MB | 自带 .NET 10 运行时，无需额外安装，解压即用 |
+
+使用步骤：
+
+1. 下载并解压压缩包。
+2. 双击运行 `ColorPicker.exe`。
+3. 首次启动会在 exe 同目录自动生成默认 `settings.json`，之后启动直接读取。
+4. 如果开启了“关闭时最小化到托盘”，关闭窗口后可从托盘图标恢复或退出。
+
+> 程序会把 `settings.json` 写在 exe 同目录，请将程序放在有写入权限的目录中，避免只读目录导致设置无法保存。
 
 ## 界面预览
 
@@ -42,24 +60,6 @@ Windows 10 / 11 x64 桌面屏幕取色工具，采用 WPF 编写，默认单文�
 - **全局快捷键**：默认 `Ctrl + Shift + X`，程序不在前台或缩到托盘时也能直接启动取色；设置页支持录制和更换组合键。
 - **桌面集成**：窗口置顶、开机自启、关闭时最小化到托盘；从托盘恢复窗口或取色成功后都会自动回到主页面。
 - **轻量发布**：发布目录和压缩包内只有单个 `ColorPicker.exe`，配置在首次运行时自动生成。
-
-## 下载与安装
-
-在 GitHub 仓库的 **Releases** 页面选择需要的版本：
-
-| 文件 | 大小参考 | 运行要求 |
-| --- | --- | --- |
-| `ColorPicker-1.0.0-win-x64.zip` | 约 0.28 MB | 需要已安装 .NET 10 Desktop Runtime x64 |
-| `ColorPicker-1.0.0-win-x64-self-contained.zip` | 约 66.62 MB | 自带 .NET 10 运行时，无需额外安装，解压即用 |
-
-使用步骤：
-
-1. 下载并解压压缩包。
-2. 双击运行 `ColorPicker.exe`。
-3. 首次启动会在 exe 同目录自动生成默认 `settings.json`，之后启动直接读取。
-4. 如果开启了“关闭时最小化到托盘”，关闭窗口后可从托盘图标恢复或退出。
-
-> 程序会把 `settings.json` 写在 exe 同目录，请将程序放在有写入权限的目录中，避免只读目录导致设置无法保存。
 
 ## 快捷键与取色操作
 
