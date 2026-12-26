@@ -20,7 +20,7 @@ public class StartupServiceTests
             using (var key = Registry.CurrentUser.OpenSubKey(runKeyPath, writable: false))
             {
                 Assert.NotNull(key);
-                Assert.Equal($"\"{executablePath}\"", key.GetValue(valueName));
+                Assert.Equal($"\"{executablePath}\" {StartupService.StartupArgument}", key.GetValue(valueName));
                 Assert.Equal(RegistryValueKind.String, key.GetValueKind(valueName));
             }
 
@@ -36,5 +36,28 @@ public class StartupServiceTests
         {
             StartupService.SetEnabled(false, valueName, executablePath);
         }
+    }
+
+    [Theory]
+    [InlineData(new[] { "--startup" }, true)]
+    [InlineData(new[] { "--STARTUP" }, true)]
+    [InlineData(new[] { "--other", "--startup" }, true)]
+    [InlineData(new[] { "--other" }, false)]
+    [InlineData(new string[0], false)]
+    public void IsStartupLaunch_DetectsStartupArgument(string[] args, bool expected)
+    {
+        Assert.Equal(expected, StartupService.IsStartupLaunch(args));
+    }
+
+    [Theory]
+    [InlineData(new[] { "--startup" }, true, true)]
+    [InlineData(new[] { "--startup" }, false, false)]
+    [InlineData(new string[0], true, false)]
+    public void ShouldStartHidden_RequiresStartupLaunchAndMinimizeToTray(
+        string[] args,
+        bool minimizeToTray,
+        bool expected)
+    {
+        Assert.Equal(expected, StartupService.ShouldStartHidden(args, minimizeToTray));
     }
 }

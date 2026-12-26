@@ -91,6 +91,24 @@ public class LanguageServiceTests : IDisposable
     }
 
     [Fact]
+    public void Initialize_FillsMissingKeysFromBuiltInTextsOfSameLanguage()
+    {
+        Directory.CreateDirectory(_directory);
+        File.WriteAllText(
+            Path.Combine(_directory, "en.json"),
+            "{\"LanguageName\":\"English\",\"AppTitle\":\"My Picker\"}");
+
+        var service = new LanguageService();
+        service.Initialize("en", _directory);
+
+        Assert.Equal("My Picker", service["AppTitle"]);
+        Assert.Equal("Minimize to tray on close", service["TrayLabel"]);
+        Assert.Equal(
+            "When on, Start with Windows launches silently to the tray without opening a window",
+            service["TraySilentHint"]);
+    }
+
+    [Fact]
     public void Refresh_DiscoversNewLanguageFileAndFallsBackForMissingKeys()
     {
         var service = new LanguageService();

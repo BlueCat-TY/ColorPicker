@@ -167,6 +167,20 @@ public partial class MainWindow : Window
         _trayIcon.IsVisible = true;
     }
 
+    internal void StartHiddenToTray()
+    {
+        new WindowInteropHelper(this).EnsureHandle();
+        EnsureTrayIcon();
+        if (_trayIcon is null)
+        {
+            Show();
+            return;
+        }
+
+        ShowInTaskbar = false;
+        _trayIcon.IsVisible = true;
+    }
+
     private void RestoreFromTray()
     {
         if (_trayIcon is not null)

@@ -73,6 +73,7 @@ public sealed class LanguageService : INotifyPropertyChanged
                 ["Clear"] = "清空",
                 ["StartupLabel"] = "开机自启",
                 ["TrayLabel"] = "关闭时最小化到托盘",
+                ["TraySilentHint"] = "开启后，开机自启会静默启动到托盘，不弹出窗口",
                 ["About"] = "关于",
                 ["VersionFormat"] = "版本 {0}",
                 ["Links"] = "友情链接",
@@ -135,6 +136,7 @@ public sealed class LanguageService : INotifyPropertyChanged
                 ["Clear"] = "清除",
                 ["StartupLabel"] = "開機時自動啟動",
                 ["TrayLabel"] = "關閉時最小化至系統匣",
+                ["TraySilentHint"] = "開啟後，開機時自動啟動會靜默啟動至系統匣，不彈出視窗",
                 ["About"] = "關於",
                 ["VersionFormat"] = "版本 {0}",
                 ["Links"] = "相關連結",
@@ -197,6 +199,7 @@ public sealed class LanguageService : INotifyPropertyChanged
                 ["Clear"] = "Clear",
                 ["StartupLabel"] = "Start with Windows",
                 ["TrayLabel"] = "Minimize to tray on close",
+                ["TraySilentHint"] = "When on, Start with Windows launches silently to the tray without opening a window",
                 ["About"] = "About",
                 ["VersionFormat"] = "Version {0}",
                 ["Links"] = "Links",
@@ -336,6 +339,17 @@ public sealed class LanguageService : INotifyPropertyChanged
                 if (texts is null)
                 {
                     continue;
+                }
+
+                if (BuiltInTexts.TryGetValue(code, out var builtIn))
+                {
+                    var merged = new Dictionary<string, string>(texts);
+                    foreach (var pair in builtIn)
+                    {
+                        merged.TryAdd(pair.Key, pair.Value);
+                    }
+
+                    texts = merged;
                 }
 
                 _available[code] = texts;

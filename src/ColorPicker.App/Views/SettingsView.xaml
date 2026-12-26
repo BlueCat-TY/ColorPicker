@@ -247,7 +247,7 @@
 
         <Border Grid.Row="5"
                 MinHeight="46"
-                Padding="6,0"
+                Padding="6,8"
                 BorderBrush="{DynamicResource SettingsDividerBrush}"
                 BorderThickness="0,0,0,1">
             <Grid>
@@ -255,12 +255,18 @@
                     <ColumnDefinition Width="*" />
                     <ColumnDefinition Width="Auto" />
                 </Grid.ColumnDefinitions>
-                <StackPanel Orientation="Horizontal" VerticalAlignment="Center">
-                    <Path Style="{StaticResource SettingsMenuIconStyle}"
-                          Data="{StaticResource IconAppWindowMacMinus}" />
-                    <TextBlock Text="{loc:Loc TrayLabel}"
-                               Style="{StaticResource SettingsLabelTextStyle}"
-                               VerticalAlignment="Center" />
+                <StackPanel VerticalAlignment="Center">
+                    <StackPanel Orientation="Horizontal">
+                        <Path Style="{StaticResource SettingsMenuIconStyle}"
+                              Data="{StaticResource IconAppWindowMacMinus}" />
+                        <TextBlock Text="{loc:Loc TrayLabel}"
+                                   Style="{StaticResource SettingsLabelTextStyle}"
+                                   VerticalAlignment="Center" />
+                    </StackPanel>
+                    <TextBlock Text="{loc:Loc TraySilentHint}"
+                               Margin="23,2,10,0"
+                               Style="{StaticResource SettingsDetailTextStyle}"
+                               TextWrapping="Wrap" />
                 </StackPanel>
                 <CheckBox x:Name="TrayToggle"
                           Grid.Column="1"
