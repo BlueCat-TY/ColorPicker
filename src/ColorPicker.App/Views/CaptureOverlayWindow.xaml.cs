@@ -26,7 +26,7 @@ public partial class CaptureOverlayWindow : Window
     private readonly CapturedMonitor _monitor;
     private Color _currentColor;
     private bool _hasSample;
-    private double _magnifierZoom = 1d;
+    private double _magnifierZoom = MagnifierZoom.Default;
     private int _lastLocalX = -1;
     private int _lastLocalY = -1;
     private int _lockedCursorX = int.MinValue;
@@ -379,7 +379,9 @@ public partial class CaptureOverlayWindow : Window
         Canvas.SetLeft(MagnifierMarker, sample.MarkerColumn * cellWidth);
         Canvas.SetTop(MagnifierMarker, sample.MarkerRow * cellHeight);
 
-        var panelHeight = MagnifierZoom.ResolvePanelHeight(_magnifierZoom);
+        var panelHeight = MagnifierZoom.ResolvePanelHeight(
+            _magnifierZoom,
+            MagnifierHintPanel.Orientation == Orientation.Vertical);
         var left = pointerX + PointerOffset;
         if (left + panelWidth > windowWidth - EdgePadding)
         {

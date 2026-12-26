@@ -13,9 +13,12 @@ namespace ColorPicker.App.Views;
 public partial class SettingsView : UserControl
 {
     private bool _updatingThemeSelection;
+    private bool _updatingLanguageSelection;
+    private bool _refreshingLanguageOptions;
     private bool _updatingStartup;
     private bool _updatingTray;
     private bool _isCapturingShortcut;
+    private int _historyCount;
 
     public event EventHandler? ClearHistoryRequested;
 
@@ -24,7 +27,7 @@ public partial class SettingsView : UserControl
     public SettingsView()
     {
         InitializeComponent();
-        VersionText.Text = $"版本 {GetDisplayVersion()}";
+        VersionText.Text = LanguageService.Instance.Format("VersionFormat", GetDisplayVersion());
         Loaded += OnLoaded;
         Unloaded += OnUnloaded;
         IsVisibleChanged += OnSettingsVisibilityChanged;
@@ -37,7 +40,10 @@ public partial class SettingsView : UserControl
     private void OnLoaded(object sender, RoutedEventArgs e)
     {
         ThemeService.ThemeChanged += OnThemeChanged;
+        LanguageService.Instance.LanguageChanged += OnLanguageChanged;
         UpdateThemeSelection();
+        RefreshLanguageOptions();
+        ApplyLanguageTexts();
         UpdateStartupSelection();
         UpdateTraySelection();
         UpdateShortcutDisplay();
@@ -46,12 +52,83 @@ public partial class SettingsView : UserControl
     private void OnUnloaded(object sender, RoutedEventArgs e)
     {
         ThemeService.ThemeChanged -= OnThemeChanged;
+        LanguageService.Instance.LanguageChanged -= OnLanguageChanged;
         CancelShortcutCapture();
     }
 
     private void OnThemeChanged(object? sender, EventArgs e)
     {
         UpdateThemeSelection();
+    }
+
+    private void OnLanguageChanged(object? sender, EventArgs e)
+    {
+        RefreshLanguageOptions();
+        ApplyLanguageTexts();
+        if (_isCapturingShortcut)
+        {
+            ShortcutButton.Content = "…";
+            ShortcutButton.ToolTip = LanguageService.Instance.Get("ShortcutCapturePrompt");
+        }
+        else
+        {
+            UpdateShortcutDisplay();
+        }
+    }
+
+    private void ApplyLanguageTexts()
+    {
+        VersionText.Text = LanguageService.Instance.Format("VersionFormat", GetDisplayVersion());
+        UpdateHistoryCount(_historyCount);
+    }
+
+    private void LanguageComboBox_DropDownOpened(object? sender, EventArgs e)
+    {
+        RefreshLanguageOptions();
+    }
+
+    private void LanguageComboBox_SelectionChanged(object sender, SelectionChangedEventArgs e)
+    {
+        if (_updatingLanguageSelection)
+        {
+            return;
+        }
+
+        if (LanguageComboBox.SelectedItem is LanguageService.LanguageOption option)
+        {
+            SettingsStore.UpdateLanguage(option.Code);
+            LanguageService.Instance.SetLanguage(option.Code);
+        }
+    }
+
+    private void RefreshLanguageOptions()
+    {
+        if (_refreshingLanguageOptions)
+        {
+            return;
+        }
+
+        _refreshingLanguageOptions = true;
+        try
+        {
+            LanguageService.Instance.Refresh();
+            _updatingLanguageSelection = true;
+            try
+            {
+                LanguageComboBox.DisplayMemberPath = nameof(LanguageService.LanguageOption.DisplayName);
+                LanguageComboBox.SelectedValuePath = nameof(LanguageService.LanguageOption.Code);
+                LanguageComboBox.ItemsSource = LanguageService.Instance.AvailableLanguages;
+                LanguageComboBox.SelectedValue = LanguageService.Instance.CurrentLanguageCode;
+            }
+            finally
+            {
+                _updatingLanguageSelection = false;
+            }
+        }
+        finally
+        {
+            _refreshingLanguageOptions = false;
+        }
     }
 
     private void ThemeOption_Checked(object sender, RoutedEventArgs e)
@@ -120,7 +197,8 @@ public partial class SettingsView : UserControl
 
     public void UpdateHistoryCount(int count)
     {
-        HistoryCountText.Text = $"· {count}条";
+        _historyCount = count;
+        HistoryCountText.Text = LanguageService.Instance.Format("HistoryCountFormat", count);
     }
 
     private void ClearHistoryButton_Click(object sender, RoutedEventArgs e)
@@ -225,7 +303,7 @@ public partial class SettingsView : UserControl
     {
         _isCapturingShortcut = true;
         ShortcutButton.Content = "…";
-        ShortcutButton.ToolTip = "请按下新的快捷键，点击取消";
+        ShortcutButton.ToolTip = LanguageService.Instance.Get("ShortcutCapturePrompt");
         (Window.GetWindow(this) as MainWindow)?.SuspendGlobalShortcut();
         ShortcutButton.Focus();
         Keyboard.Focus(ShortcutButton);
@@ -254,8 +332,8 @@ public partial class SettingsView : UserControl
         ShortcutButton.Content = display;
         var registered = (Window.GetWindow(this) as MainWindow)?.IsGlobalShortcutRegistered ?? true;
         ShortcutButton.ToolTip = registered
-            ? "点击修改快捷键（全局生效）"
-            : "全局快捷键被占用，当前仅在窗口内生效；可点击更换";
+            ? LanguageService.Instance.Get("ShortcutClickGlobal")
+            : LanguageService.Instance.Get("ShortcutOccupied");
     }
 
     private void OnSettingsPreviewMouseDown(object sender, MouseButtonEventArgs e)
@@ -301,8 +379,8 @@ public partial class SettingsView : UserControl
             var gesture = new ShortcutGesture(key, Keyboard.Modifiers);
             if (!gesture.IsGlobalSafe)
             {
-                ShortcutButton.Content = "需组合键";
-                ShortcutButton.ToolTip = "全局快捷键需要搭配 Ctrl、Alt、Shift 或 Win 键";
+                ShortcutButton.Content = LanguageService.Instance.Get("ShortcutNeedsCombo");
+                ShortcutButton.ToolTip = LanguageService.Instance.Get("ShortcutNeedsComboTooltip");
                 e.Handled = true;
                 return;
             }
@@ -316,7 +394,7 @@ public partial class SettingsView : UserControl
         {
             _isCapturingShortcut = false;
             UpdateShortcutDisplay();
-            ShortcutButton.ToolTip = "无法保存快捷键，请重试";
+            ShortcutButton.ToolTip = LanguageService.Instance.Get("ShortcutSaveFailed");
             ResumeGlobalShortcut();
         }
 
@@ -357,10 +435,16 @@ public partial class SettingsView : UserControl
     }
 
     private void FontLicenseButton_Click(object sender, RoutedEventArgs e) =>
-        ShowLicenseDialog("JetBrains Mono 字体许可", "Assets/JETBRAINS-MONO-OFL.txt", "未能读取字体许可文件。");
+        ShowLicenseDialog(
+            LanguageService.Instance.Get("FontLicenseDialogTitle"),
+            "Assets/JETBRAINS-MONO-OFL.txt",
+            LanguageService.Instance.Get("FontLicenseMissing"));
 
     private void LucideLicenseButton_Click(object sender, RoutedEventArgs e) =>
-        ShowLicenseDialog("Lucide 图标许可", "Assets/Lucide-LICENSE.txt", "未能读取图标许可文件。");
+        ShowLicenseDialog(
+            LanguageService.Instance.Get("IconLicenseDialogTitle"),
+            "Assets/Lucide-LICENSE.txt",
+            LanguageService.Instance.Get("IconLicenseMissing"));
 
     private void ShowLicenseDialog(string title, string resourcePath, string missingMessage)
     {

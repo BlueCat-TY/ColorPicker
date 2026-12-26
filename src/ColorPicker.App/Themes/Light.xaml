@@ -30,6 +30,7 @@
     <SolidColorBrush x:Key="PreviewTextBrush" Color="#FFFFFF" />
     <SolidColorBrush x:Key="PreviewCaretBrush" Color="#000000" />
     <SolidColorBrush x:Key="PreviewBorderBrush" Color="#38808080" />
+    <SolidColorBrush x:Key="CapturePreviewBorderBrush" Color="#CCFFFFFF" />
     <SolidColorBrush x:Key="PreviewDecorRingBrush" Color="#2BFFFFFF" />
     <SolidColorBrush x:Key="PreviewActionBackgroundBrush" Color="#FFFFFF" />
     <SolidColorBrush x:Key="PreviewActionForegroundBrush" Color="#1E2923" />

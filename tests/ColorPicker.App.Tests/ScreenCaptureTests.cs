@@ -88,10 +88,14 @@ public class ScreenCaptureTests
     [Fact]
     public void MagnifierZoom_AdjustsInStepsAndClampsRange()
     {
+        Assert.Equal(1, MagnifierZoom.Default, 3);
         Assert.Equal(1.25, MagnifierZoom.Adjust(1d, 120), 3);
         Assert.Equal(1d, MagnifierZoom.Adjust(1d, -120), 3);
         Assert.Equal(1d, MagnifierZoom.Adjust(1d, -120), 3);
-        Assert.Equal(2.5, MagnifierZoom.Adjust(2.5, 120), 3);
+        Assert.Equal(2.75, MagnifierZoom.Adjust(2.5, 120), 3);
+        Assert.Equal(3d, MagnifierZoom.Adjust(3d, 120), 3);
+        Assert.Equal(1.25, MagnifierZoom.Adjust(double.NaN, 120), 3);
+        Assert.Equal(1, MagnifierZoom.Adjust(double.NaN, 0), 3);
         Assert.Equal(1d, MagnifierZoom.Adjust(1d, 0), 3);
     }
 
@@ -100,9 +104,13 @@ public class ScreenCaptureTests
     {
         Assert.Equal(130, MagnifierZoom.ResolvePreviewSize(0.75), 3);
         Assert.Equal(325, MagnifierZoom.ResolvePreviewSize(2.5), 3);
-        Assert.Equal(325, MagnifierZoom.ResolvePreviewSize(10), 3);
+        Assert.Equal(390, MagnifierZoom.ResolvePreviewSize(10), 3);
+        Assert.Equal(130, MagnifierZoom.ResolvePreviewSize(MagnifierZoom.Default), 3);
         Assert.Equal(341, MagnifierZoom.ResolvePanelWidth(2.5), 3);
         Assert.Equal(404, MagnifierZoom.ResolvePanelHeight(2.5), 3);
+        Assert.Equal(419, MagnifierZoom.ResolvePanelHeight(2.5, stackedHints: true), 3);
+        Assert.Equal(209, MagnifierZoom.ResolvePanelHeight(1), 3);
+        Assert.Equal(209, MagnifierZoom.ResolvePanelHeight(MagnifierZoom.Default), 3);
         Assert.False(MagnifierZoom.CanShareHintLine(146, 120, 120));
         Assert.True(MagnifierZoom.CanShareHintLine(276, 120, 120));
     }

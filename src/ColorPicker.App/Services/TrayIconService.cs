@@ -19,8 +19,8 @@ public sealed class TrayIconService : IDisposable
 
     public TrayIconService()
     {
-        _showItem = new ToolStripMenuItem("显示主窗口", null, OnShowClicked);
-        _exitItem = new ToolStripMenuItem("退出", null, OnExitClicked);
+        _showItem = new ToolStripMenuItem(LanguageService.Instance.Get("TrayShow"), null, OnShowClicked);
+        _exitItem = new ToolStripMenuItem(LanguageService.Instance.Get("TrayExit"), null, OnExitClicked);
 
         var menu = new ContextMenuStrip();
         menu.Items.Add(_showItem);
@@ -30,12 +30,20 @@ public sealed class TrayIconService : IDisposable
         var icon = LoadIcon(out _iconStream);
         _notifyIcon = new NotifyIcon
         {
-            Text = "颜色选取器",
+            Text = LanguageService.Instance.Get("AppTitle"),
             Icon = icon,
             Visible = false,
             ContextMenuStrip = menu
         };
         _notifyIcon.DoubleClick += OnNotifyIconDoubleClick;
+        LanguageService.Instance.LanguageChanged += OnLanguageChanged;
+    }
+
+    private void OnLanguageChanged(object? sender, EventArgs e)
+    {
+        _showItem.Text = LanguageService.Instance.Get("TrayShow");
+        _exitItem.Text = LanguageService.Instance.Get("TrayExit");
+        _notifyIcon.Text = LanguageService.Instance.Get("AppTitle");
     }
 
     public bool IsVisible
@@ -87,6 +95,7 @@ public sealed class TrayIconService : IDisposable
         }
 
         _disposed = true;
+        LanguageService.Instance.LanguageChanged -= OnLanguageChanged;
         _notifyIcon.DoubleClick -= OnNotifyIconDoubleClick;
         _notifyIcon.Visible = false;
         _notifyIcon.Dispose();

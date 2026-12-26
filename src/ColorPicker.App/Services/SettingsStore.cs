@@ -26,15 +26,60 @@ public static class SettingsStore
     {
         get
         {
+            return Path.Combine(ExecutableDirectory, "Config", "settings.json");
+        }
+    }
+
+    private static string ExecutableDirectory
+    {
+        get
+        {
             var executablePath = Environment.ProcessPath;
             var directory = !string.IsNullOrWhiteSpace(executablePath)
                 ? Path.GetDirectoryName(executablePath)
                 : null;
-            return Path.Combine(directory ?? AppContext.BaseDirectory, "settings.json");
+            return directory ?? AppContext.BaseDirectory;
         }
     }
 
-    public static void Initialize() => Initialize(DefaultSettingsPath);
+    public static void Initialize()
+    {
+        var settingsPath = DefaultSettingsPath;
+        TryMigrateLegacySettings(settingsPath);
+        Initialize(settingsPath);
+    }
+
+    private static void TryMigrateLegacySettings(string settingsPath)
+    {
+        try
+        {
+            if (File.Exists(settingsPath))
+            {
+                return;
+            }
+
+            var legacyPath = Path.Combine(ExecutableDirectory, "settings.json");
+            if (!File.Exists(legacyPath))
+            {
+                return;
+            }
+
+            var directory = Path.GetDirectoryName(settingsPath);
+            if (directory is null)
+            {
+                return;
+            }
+
+            Directory.CreateDirectory(directory);
+            File.Move(legacyPath, settingsPath);
+        }
+        catch (IOException)
+        {
+        }
+        catch (UnauthorizedAccessException)
+        {
+        }
+    }
 
     internal static void Initialize(string path)
     {
@@ -65,6 +110,12 @@ public static class SettingsStore
         PersistCurrent();
     }
 
+    public static void UpdateLanguage(string language)
+    {
+        _current = _current with { Language = NormalizeLanguageCode(language) };
+        PersistCurrent();
+    }
+
     internal static AppSettings Load(string path)
     {
         if (!File.Exists(path))
@@ -85,7 +136,8 @@ public static class SettingsStore
                 return AppSettings.Default;
             }
 
-            return new AppSettings(theme, NormalizeHistory(dto.History), dto.MinimizeToTray);
+            var language = NormalizeLanguageCode(dto.Language);
+            return new AppSettings(theme, NormalizeHistory(dto.History), dto.MinimizeToTray, language);
         }
         catch (JsonException)
         {
@@ -117,7 +169,8 @@ public static class SettingsStore
             SchemaVersion = CurrentSchemaVersion,
             Theme = FormatTheme(settings.Theme),
             History = history,
-            MinimizeToTray = settings.MinimizeToTray
+            MinimizeToTray = settings.MinimizeToTray,
+            Language = NormalizeLanguageCode(settings.Language)
         };
 
         var temporaryPath = Path.Combine(
@@ -270,6 +323,27 @@ public static class SettingsStore
         _ => throw new ArgumentOutOfRangeException(nameof(theme), theme, "不支持的主题。")
     };
 
+    internal static string NormalizeLanguageCode(string? value)
+    {
+        if (string.IsNullOrWhiteSpace(value))
+        {
+            return "zh-CN";
+        }
+
+        var trimmed = value.Trim();
+        if (string.Equals(trimmed, "zh-Hans", StringComparison.OrdinalIgnoreCase))
+        {
+            return "zh-CN";
+        }
+
+        if (string.Equals(trimmed, "zh-Hant", StringComparison.OrdinalIgnoreCase))
+        {
+            return "zh-TW";
+        }
+
+        return trimmed;
+    }
+
     private static string ToHex(Color color) => $"#{color.R:X2}{color.G:X2}{color.B:X2}";
 
     private static bool SameColor(Color first, Color second) =>
@@ -311,5 +385,7 @@ public static class SettingsStore
         public string?[]? History { get; set; }
 
         public bool MinimizeToTray { get; set; }
+
+        public string? Language { get; set; }
     }
 }

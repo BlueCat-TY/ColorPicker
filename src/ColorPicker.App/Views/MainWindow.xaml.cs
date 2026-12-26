@@ -1,4 +1,5 @@
 using System.Windows;
+using System.Runtime.InteropServices;
 using System.Windows.Automation;
 using System.Windows.Controls;
 using System.Windows.Controls.Primitives;
@@ -28,6 +29,7 @@ public partial class MainWindow : Window
         InitializeComponent();
         _colorState.SetHistory(SettingsStore.Current.History);
         ThemeService.ThemeChanged += OnThemeChanged;
+        LanguageService.Instance.LanguageChanged += OnLanguageChanged;
         Closed += OnClosed;
         Closing += OnClosing;
         PreviewKeyDown += OnMainWindowPreviewKeyDown;
@@ -130,6 +132,7 @@ public partial class MainWindow : Window
     {
         PersistHistory();
         ThemeService.ThemeChanged -= OnThemeChanged;
+        LanguageService.Instance.LanguageChanged -= OnLanguageChanged;
         _globalHotkey.Pressed -= OnGlobalHotkeyPressed;
         ShortcutService.Changed -= OnShortcutChanged;
         _globalHotkey.Dispose();
@@ -178,6 +181,33 @@ public partial class MainWindow : Window
         Activate();
     }
 
+    internal void ShowFromExternalRequest()
+    {
+        if (!IsVisible)
+        {
+            RestoreFromTray();
+        }
+        else
+        {
+            if (WindowState == WindowState.Minimized)
+            {
+                WindowState = WindowState.Normal;
+            }
+
+            ShowInTaskbar = true;
+            Activate();
+        }
+
+        if (_windowHandle != IntPtr.Zero && !SetForegroundWindow(_windowHandle))
+        {
+            Activate();
+        }
+    }
+
+    [DllImport("user32.dll")]
+    [return: MarshalAs(UnmanagedType.Bool)]
+    private static extern bool SetForegroundWindow(IntPtr hWnd);
+
     private void EnsureTrayIcon()
     {
         if (_trayIcon is not null)
@@ -212,6 +242,13 @@ public partial class MainWindow : Window
         ApplyCardBackground();
     }
 
+    private void OnLanguageChanged(object? sender, EventArgs e)
+    {
+        UpdateThemeUi();
+        UpdatePinUi();
+        PageTitle.Text = LanguageService.Instance.Get(_showingSettings ? "SettingsTitle" : "AppTitle");
+    }
+
     private void ApplyCardBackground()
     {
         WindowCard.SetResourceReference(
@@ -224,7 +261,7 @@ public partial class MainWindow : Window
         var dark = ThemeService.EffectiveTheme == AppTheme.Dark;
         QuickThemeButton.Icon = (Geometry)FindResource(dark ? "IconSun" : "IconMoon");
 
-        var label = dark ? "切换浅色模式" : "切换深色模式";
+        var label = LanguageService.Instance.Get(dark ? "ThemeToLight" : "ThemeToDark");
         AutomationProperties.SetName(QuickThemeButton, label);
     }
 
@@ -342,8 +379,8 @@ public partial class MainWindow : Window
         {
             MessageBox.Show(
                 this,
-                $"屏幕取色失败。\n\n{failure.Message}",
-                "颜色选取器",
+                LanguageService.Instance.Format("CaptureFailedMessage", failure.Message),
+                LanguageService.Instance.Get("AppTitle"),
                 MessageBoxButton.OK,
                 MessageBoxImage.Warning);
             return;
@@ -366,7 +403,7 @@ public partial class MainWindow : Window
     private void UpdatePinUi()
     {
         PinButton.IsActive = Topmost;
-        var label = Topmost ? "取消窗口置顶" : "窗口置顶";
+        var label = LanguageService.Instance.Get(Topmost ? "UnpinWindow" : "PinWindow");
         AutomationProperties.SetName(PinButton, label);
     }
 
@@ -391,7 +428,7 @@ public partial class MainWindow : Window
         QuickThemeButton.Visibility = show ? Visibility.Collapsed : Visibility.Visible;
         TitleDivider.Visibility = show ? Visibility.Collapsed : Visibility.Visible;
         SettingsButton.Visibility = show ? Visibility.Collapsed : Visibility.Visible;
-        PageTitle.Text = show ? "设置" : "颜色选取器";
+        PageTitle.Text = LanguageService.Instance.Get(show ? "SettingsTitle" : "AppTitle");
     }
 
     private async void CopyButton_Click(object sender, RoutedEventArgs e)
@@ -401,12 +438,18 @@ public partial class MainWindow : Window
             return;
         }
 
-        var originalLabel = button.Tag as string ?? AutomationProperties.GetName(button) ?? "复制";
-        var color = _colorState.CurrentColor;
-        var text = originalLabel switch
+        var formatKey = button.Tag as string;
+        var labelKey = formatKey switch
         {
-            "复制 RGB" => ColorFormatter.ToRgb(color),
-            "复制 HSL" => ColorFormatter.ToHsl(color),
+            "RGB" => "CopyRgb",
+            "HSL" => "CopyHsl",
+            _ => "CopyHex"
+        };
+        var color = _colorState.CurrentColor;
+        var text = formatKey switch
+        {
+            "RGB" => ColorFormatter.ToRgb(color),
+            "HSL" => ColorFormatter.ToHsl(color),
             _ => ColorFormatter.ToHex(color)
         };
 
@@ -419,10 +462,10 @@ public partial class MainWindow : Window
             return;
         }
 
-        await ShowCopySuccessAsync(button, originalLabel);
+        await ShowCopySuccessAsync(button, labelKey);
     }
 
-    private async Task ShowCopySuccessAsync(IconButton button, string originalLabel)
+    private async Task ShowCopySuccessAsync(IconButton button, string labelKey)
     {
         if (_copyFeedbackCancellations.Remove(button, out var previous))
         {
@@ -433,7 +476,9 @@ public partial class MainWindow : Window
         _copyFeedbackCancellations[button] = cancellation;
         button.Icon = (Geometry)FindResource("IconCheck");
         button.IsActive = true;
-        AutomationProperties.SetName(button, "已复制");
+        button.SetCurrentValue(
+            AutomationProperties.NameProperty,
+            LanguageService.Instance.Get("Copied"));
 
         try
         {
@@ -454,7 +499,9 @@ public partial class MainWindow : Window
             _copyFeedbackCancellations.Remove(button);
             button.Icon = (Geometry)FindResource("IconCopy");
             button.IsActive = false;
-            AutomationProperties.SetName(button, originalLabel);
+            button.SetCurrentValue(
+                AutomationProperties.NameProperty,
+                LanguageService.Instance.Get(labelKey));
         }
     }
 

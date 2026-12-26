@@ -3,8 +3,9 @@
         xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
         xmlns:controls="clr-namespace:ColorPicker.App.Controls"
         xmlns:views="clr-namespace:ColorPicker.App.Views"
+        xmlns:loc="clr-namespace:ColorPicker.App.Services"
         xmlns:shell="clr-namespace:System.Windows.Shell;assembly=PresentationFramework"
-        Title="颜色选取器"
+        Title="{loc:Loc AppTitle}"
         Icon="pack://application:,,,/ColorPicker;component/Assets/ColorPicker.ico"
         Width="390"
         MinWidth="390"
@@ -95,12 +96,12 @@
                                              Style="{StaticResource IconButtonStyle}"
                                              Visibility="Collapsed"
                                              Click="BackButton_Click"
-                                             ToolTip="返回取色器"
-                                             AutomationProperties.Name="返回取色器"
+                                             ToolTip="{loc:Loc BackToPicker}"
+                                             AutomationProperties.Name="{loc:Loc BackToPicker}"
                                              shell:WindowChrome.IsHitTestVisibleInChrome="True" />
                         <TextBlock x:Name="PageTitle"
                                    Margin="7,0,0,0"
-                                   Text="颜色选取器"
+                                   Text="{loc:Loc AppTitle}"
                                    Foreground="{DynamicResource TextBrush}"
                                    FontSize="13.5"
                                    FontWeight="Bold"
@@ -113,21 +114,19 @@
                                              Icon="{StaticResource IconPin}"
                                              Style="{StaticResource IconButtonStyle}"
                                              Click="PinButton_Click"
-                                             AutomationProperties.Name="窗口置顶"
                                              shell:WindowChrome.IsHitTestVisibleInChrome="True" />
                         <controls:IconButton x:Name="QuickThemeButton"
                                              Margin="1,0"
                                              Icon="{StaticResource IconMoon}"
                                              Style="{StaticResource IconButtonStyle}"
                                              Click="QuickThemeButton_Click"
-                                             AutomationProperties.Name="切换深色模式"
                                              shell:WindowChrome.IsHitTestVisibleInChrome="True" />
                         <controls:IconButton x:Name="SettingsButton"
                                              Margin="1,0"
                                              Icon="{StaticResource IconSettings}"
                                              Style="{StaticResource IconButtonStyle}"
                                              Click="SettingsButton_Click"
-                                             AutomationProperties.Name="设置"
+                                             AutomationProperties.Name="{loc:Loc SettingsTooltip}"
                                              shell:WindowChrome.IsHitTestVisibleInChrome="True" />
                     </StackPanel>
 
@@ -145,14 +144,14 @@
                                              Icon="{StaticResource IconMinus}"
                                              Style="{StaticResource IconButtonStyle}"
                                              Click="MinimizeButton_Click"
-                                             AutomationProperties.Name="最小化"
+                                             AutomationProperties.Name="{loc:Loc Minimize}"
                                              shell:WindowChrome.IsHitTestVisibleInChrome="True" />
                         <controls:IconButton x:Name="CloseButton"
                                              Margin="1,0"
                                              Icon="{StaticResource IconX}"
                                              Style="{StaticResource CloseIconButtonStyle}"
                                              Click="CloseButton_Click"
-                                             AutomationProperties.Name="关闭"
+                                             AutomationProperties.Name="{loc:Loc Close}"
                                              shell:WindowChrome.IsHitTestVisibleInChrome="True" />
                     </StackPanel>
                 </Grid>
@@ -213,7 +212,7 @@
                                     <RowDefinition Height="*" />
                                 </Grid.RowDefinitions>
                                 <TextBlock Grid.Row="0"
-                                           Text="当前颜色"
+                                           Text="{loc:Loc CurrentColor}"
                                            Foreground="{DynamicResource PreviewTextBrush}"
                                            FontSize="11"
                                            FontWeight="SemiBold"
@@ -265,7 +264,7 @@
                                                          Style="{StaticResource ColorClearButtonStyle}"
                                                          Visibility="Collapsed"
                                                          Click="ClearColorInputButton_Click"
-                                                         AutomationProperties.Name="清空当前颜色" />
+                                                         AutomationProperties.Name="{loc:Loc ClearCurrentColor}" />
                                 </Grid>
 
                                 <controls:PickButton x:Name="EyedropperButton"
@@ -274,9 +273,9 @@
                                                      VerticalAlignment="Bottom"
                                                      Margin="0,0,0,3"
                                                      Icon="{StaticResource IconPipette}"
-                                                     Label="吸取颜色"
+                                                     Label="{loc:Loc PickColor}"
                                                      Style="{StaticResource PickButtonStyle}"
-                                                     AutomationProperties.Name="吸取颜色"
+                                                     AutomationProperties.Name="{loc:Loc PickColor}"
                                                      Click="EyedropperButton_Click" />
                             </Grid>
                         </Grid>
@@ -297,11 +296,11 @@
                             <StackPanel Orientation="Horizontal" VerticalAlignment="Center">
                                 <TextBlock Style="{StaticResource SectionTitleTextStyle}"
                                            VerticalAlignment="Center">
-                                    <Run Text="色阶" />
+                                    <Run Text="{loc:Loc ShadeLabel}" />
                                     <Run Text=" · "
                                          Foreground="{DynamicResource MutedBrush}"
                                          FontWeight="Normal" />
-                                    <Run Text="20档"
+                                    <Run Text="{loc:Loc ShadeCount}"
                                          Foreground="{DynamicResource MutedBrush}"
                                          FontFamily="{DynamicResource ValuesFontFamily}"
                                          FontSize="11"
@@ -309,7 +308,7 @@
                                 </TextBlock>
                             </StackPanel>
                             <TextBlock Grid.Column="1"
-                                       Text="拖动选择"
+                                       Text="{loc:Loc DragToSelect}"
                                        Style="{StaticResource NoteTextStyle}"
                                        VerticalAlignment="Center" />
                         </Grid>
@@ -317,7 +316,7 @@
                         <controls:ShadeRail x:Name="ShadeRail"
                                             Grid.Row="1"
                                             Height="46"
-                                            AutomationProperties.Name="连续色阶，20 个取色位置，三角标记为基准色" />
+                                            AutomationProperties.Name="{loc:Loc ShadeRailName}" />
                     </Grid>
 
                     <Border x:Name="FormatsCard"
@@ -356,8 +355,8 @@
                                     <controls:IconButton Grid.Column="2"
                                                          Icon="{StaticResource IconCopy}"
                                                          Style="{StaticResource CopyIconButtonStyle}"
-                                                         Tag="复制 HEX"
-                                                         AutomationProperties.Name="复制 HEX"
+                                                         Tag="HEX"
+                                                         AutomationProperties.Name="{loc:Loc CopyHex}"
                                                          Click="CopyButton_Click" />
                                 </Grid>
                             </Border>
@@ -381,8 +380,8 @@
                                     <controls:IconButton Grid.Column="2"
                                                          Icon="{StaticResource IconCopy}"
                                                          Style="{StaticResource CopyIconButtonStyle}"
-                                                         Tag="复制 RGB"
-                                                         AutomationProperties.Name="复制 RGB"
+                                                         Tag="RGB"
+                                                         AutomationProperties.Name="{loc:Loc CopyRgb}"
                                                          Click="CopyButton_Click" />
                                 </Grid>
                             </Border>
@@ -406,8 +405,8 @@
                                     <controls:IconButton Grid.Column="2"
                                                          Icon="{StaticResource IconCopy}"
                                                          Style="{StaticResource CopyIconButtonStyle}"
-                                                         Tag="复制 HSL"
-                                                         AutomationProperties.Name="复制 HSL"
+                                                         Tag="HSL"
+                                                         AutomationProperties.Name="{loc:Loc CopyHsl}"
                                                          Click="CopyButton_Click" />
                                 </Grid>
                             </Border>
@@ -431,7 +430,7 @@
                                 <ColumnDefinition Width="*" />
                                 <ColumnDefinition Width="Auto" />
                             </Grid.ColumnDefinitions>
-                            <TextBlock Text="历史颜色" Style="{StaticResource SectionTitleTextStyle}" />
+                            <TextBlock Text="{loc:Loc HistoryColors}" Style="{StaticResource SectionTitleTextStyle}" />
                             <TextBlock x:Name="HistoryCountText"
                                        Grid.Column="1"
                                        Text="11 / 11"
@@ -442,7 +441,7 @@
                                                Grid.Row="1"
                                                Height="26"
                                                Margin="0,6,0,0"
-                                               AutomationProperties.Name="历史颜色" />
+                                               AutomationProperties.Name="{loc:Loc HistoryColors}" />
                     </Grid>
                 </Grid>
 

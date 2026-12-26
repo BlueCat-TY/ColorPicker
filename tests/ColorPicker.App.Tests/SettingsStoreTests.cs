@@ -44,7 +44,7 @@ public class SettingsStoreTests : IDisposable
         }
     }
     [Fact]
-    public void DefaultSettingsPath_IsSettingsJsonNextToExecutable()
+    public void DefaultSettingsPath_IsSettingsJsonUnderConfigFolder()
     {
         var executablePath = Environment.ProcessPath;
         var expectedDirectory = !string.IsNullOrWhiteSpace(executablePath)
@@ -52,7 +52,7 @@ public class SettingsStoreTests : IDisposable
             : AppContext.BaseDirectory;
 
         Assert.Equal(
-            Path.Combine(expectedDirectory, "settings.json"),
+            Path.Combine(expectedDirectory, "Config", "settings.json"),
             SettingsStore.DefaultSettingsPath);
     }
 
@@ -200,6 +200,7 @@ public class SettingsStoreTests : IDisposable
 
         Assert.Equal(AppTheme.Dark, settings.Theme);
         Assert.False(settings.MinimizeToTray);
+        Assert.Equal("zh-CN", settings.Language);
     }
 
     [Fact]
@@ -228,6 +229,43 @@ public class SettingsStoreTests : IDisposable
 
         SettingsStore.UpdateMinimizeToTray(false);
         Assert.False(SettingsStore.Load(SettingsPath).MinimizeToTray);
+    }
+
+    [Fact]
+    public void SaveAndLoad_RoundTripsLanguage()
+    {
+        SettingsStore.Save(
+            new AppSettings(AppTheme.Light, [], false, "en"),
+            SettingsPath);
+
+        using (var document = JsonDocument.Parse(File.ReadAllText(SettingsPath)))
+        {
+            Assert.Equal("en", document.RootElement.GetProperty("language").GetString());
+        }
+
+        var loaded = SettingsStore.Load(SettingsPath);
+        Assert.Equal("en", loaded.Language);
+    }
+
+    [Fact]
+    public void InitializedStore_PersistsLanguageUpdates()
+    {
+        SettingsStore.Initialize(SettingsPath);
+        Assert.Equal("zh-CN", SettingsStore.Current.Language);
+
+        SettingsStore.UpdateLanguage("zh-TW");
+
+        Assert.Equal("zh-TW", SettingsStore.Current.Language);
+        Assert.Equal("zh-TW", SettingsStore.Load(SettingsPath).Language);
+    }
+
+    [Fact]
+    public void NormalizeLanguageCode_MapsLegacyCodes()
+    {
+        Assert.Equal("zh-CN", SettingsStore.NormalizeLanguageCode("zh-Hans"));
+        Assert.Equal("zh-TW", SettingsStore.NormalizeLanguageCode("zh-Hant"));
+        Assert.Equal("ja", SettingsStore.NormalizeLanguageCode("ja"));
+        Assert.Equal("zh-CN", SettingsStore.NormalizeLanguageCode(null));
     }
 
     [Theory]
