@@ -41,9 +41,13 @@ Windows 10 / 11 x64 桌面屏幕取色工具，采用 WPF 编写，默认单文�
 | --- | --- |
 | ![设置页（浅色）](docs/screenshots/settings-light.png) | ![设置页（深色）](docs/screenshots/settings-dark.png) |
 
-| 取色预览 · 1× | 取色预览 · 2.5× |
-| --- | --- |
-| ![取色预览 1×](docs/screenshots/capture-1x.png) | ![取色预览 2.5×](docs/screenshots/capture-2.5x.png) |
+| 取色预览 · 1× |
+| --- |
+| ![取色预览 1×](docs/screenshots/capture-1x.png) |
+
+| 取色预览 · 2.5× |
+| --- |
+| ![取色预览 2.5×](docs/screenshots/capture-2.5x.png) |
 
 | 窗口置顶 | 小三角基准色：吸取的固定色值 |
 | --- | --- |
