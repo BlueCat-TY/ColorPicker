@@ -153,6 +153,21 @@ public class ColorStateTests
                 $"Caret contrast is too low for {background}: {caret}.");
         }
     }
+
+    [Fact]
+    public void ResolvePreviewActionBackgroundColor_UsesNeutralDarkForLightCurrentColor()
+    {
+        Assert.Equal(
+            Color.FromRgb(0x25, 0x25, 0x25),
+            ColorBackgroundService.ResolvePreviewActionBackgroundColor(Colors.White));
+        Assert.Equal(
+            Color.FromRgb(0x25, 0x25, 0x25),
+            ColorBackgroundService.ResolvePreviewActionBackgroundColor(Color.FromRgb(0xF4, 0xC4, 0x7A)));
+        Assert.Equal(
+            Colors.White,
+            ColorBackgroundService.ResolvePreviewActionBackgroundColor(Color.FromRgb(0x10, 0x10, 0x10)));
+    }
+
     [Fact]
     public void ResolvePreviewBorderColor_UsesShadeBaseColorAndStaysVisible()
     {

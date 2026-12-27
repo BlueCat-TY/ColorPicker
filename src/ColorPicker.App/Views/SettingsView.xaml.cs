@@ -1,10 +1,13 @@
+using System.Globalization;
 using System.IO;
 using System.Reflection;
 using System.Windows;
+using System.Windows.Automation;
 using System.Windows.Controls;
+using System.Windows.Controls.Primitives;
 using System.Windows.Input;
 using System.Windows.Media;
-using System.Windows.Media.Animation;
+using ColorPicker.App.Controls;
 using ColorPicker.App.Models;
 using ColorPicker.App.Services;
 
@@ -12,6 +15,9 @@ namespace ColorPicker.App.Views;
 
 public partial class SettingsView : UserControl
 {
+    private const double MinCustomFormatInputWidth = 72;
+    private const double MaxCustomFormatInputWidth = 220;
+
     private bool _updatingThemeSelection;
     private bool _updatingLanguageSelection;
     private bool _refreshingLanguageOptions;
@@ -19,6 +25,16 @@ public partial class SettingsView : UserControl
     private bool _updatingTray;
     private bool _isCapturingShortcut;
     private int _historyCount;
+    private readonly Dictionary<string, ToggleButton> _formatChips =
+        new(StringComparer.OrdinalIgnoreCase);
+    private readonly TextBox _customFormatInput;
+    private readonly TextBlock _customFormatPlaceholder;
+    private readonly IconButton _customFormatClearButton;
+    private readonly Grid _customFormatInputHost;
+    private bool _updatingFormatChips;
+    private CancellationTokenSource? _saveFeedbackCancellation;
+    private string? _formatMessageKey;
+    private object[] _formatMessageArgs = [];
 
     public event EventHandler? ClearHistoryRequested;
 
@@ -27,6 +43,58 @@ public partial class SettingsView : UserControl
     public SettingsView()
     {
         InitializeComponent();
+        _customFormatInput = new TextBox
+        {
+            Style = (Style)FindResource("FormatAddInputStyle"),
+            MaxLength = ColorFormatCatalog.MaxCustomFormatLength
+        };
+        AutomationProperties.SetName(_customFormatInput, LanguageService.Instance.Get("AddFormatLabel"));
+        _customFormatInput.KeyDown += CustomFormatInput_KeyDown;
+        _customFormatInput.TextChanged += CustomFormatInput_TextChanged;
+        _customFormatInput.GotKeyboardFocus += CustomFormatInput_GotKeyboardFocus;
+        _customFormatInput.LostKeyboardFocus += CustomFormatInput_LostKeyboardFocus;
+
+        _customFormatPlaceholder = new TextBlock
+        {
+            Text = LanguageService.Instance.Get("AddFormatPlaceholder"),
+            FontSize = 10.5,
+            Opacity = 0.55,
+            Margin = new Thickness(11, 0, 0, 0),
+            VerticalAlignment = VerticalAlignment.Center,
+            IsHitTestVisible = false
+        };
+        _customFormatPlaceholder.SetResourceReference(TextBlock.ForegroundProperty, "SettingsMutedBrush");
+
+        _customFormatClearButton = new IconButton
+        {
+            Icon = (Geometry)FindResource("IconX"),
+            Style = (Style)FindResource("ChipRemoveButtonStyle"),
+            Width = 12,
+            Height = 12,
+            IconSize = 7,
+            HorizontalAlignment = HorizontalAlignment.Right,
+            VerticalAlignment = VerticalAlignment.Center,
+            Margin = new Thickness(0, 0, 4, 0),
+            Visibility = Visibility.Collapsed,
+            Focusable = false
+        };
+        AutomationProperties.SetName(
+            _customFormatClearButton,
+            LanguageService.Instance.Get("ClearFormatInput"));
+        _customFormatClearButton.Click += CustomFormatClearButton_Click;
+
+        _customFormatInputHost = new Grid
+        {
+            Width = MinCustomFormatInputWidth,
+            Height = 24,
+            Margin = new Thickness(0, 0, 6, 6),
+            VerticalAlignment = VerticalAlignment.Top
+        };
+        _customFormatInputHost.Children.Add(_customFormatInput);
+        _customFormatInputHost.Children.Add(_customFormatPlaceholder);
+        _customFormatInputHost.Children.Add(_customFormatClearButton);
+
+        RebuildFormatChips();
         VersionText.Text = LanguageService.Instance.Format("VersionFormat", GetDisplayVersion());
         Loaded += OnLoaded;
         Unloaded += OnUnloaded;
@@ -34,7 +102,6 @@ public partial class SettingsView : UserControl
         PreviewKeyDown += OnSettingsPreviewKeyDown;
         PreviewMouseDown += OnSettingsPreviewMouseDown;
         ShortcutButton.LostKeyboardFocus += ShortcutButton_LostKeyboardFocus;
-        SizeChanged += (_, _) => UpdateThemeSelectionTransform();
     }
 
     private void OnLoaded(object sender, RoutedEventArgs e)
@@ -47,6 +114,7 @@ public partial class SettingsView : UserControl
         UpdateStartupSelection();
         UpdateTraySelection();
         UpdateShortcutDisplay();
+        LoadFormatSelection();
     }
 
     private void OnUnloaded(object sender, RoutedEventArgs e)
@@ -54,6 +122,7 @@ public partial class SettingsView : UserControl
         ThemeService.ThemeChanged -= OnThemeChanged;
         LanguageService.Instance.LanguageChanged -= OnLanguageChanged;
         CancelShortcutCapture();
+        CancelSaveFeedback();
     }
 
     private void OnThemeChanged(object? sender, EventArgs e)
@@ -80,6 +149,437 @@ public partial class SettingsView : UserControl
     {
         VersionText.Text = LanguageService.Instance.Format("VersionFormat", GetDisplayVersion());
         UpdateHistoryCount(_historyCount);
+        UpdateHomeFormatsCount();
+        _customFormatPlaceholder.Text = LanguageService.Instance.Get("AddFormatPlaceholder");
+        AutomationProperties.SetName(_customFormatInput, LanguageService.Instance.Get("AddFormatLabel"));
+        AutomationProperties.SetName(
+            _customFormatClearButton,
+            LanguageService.Instance.Get("ClearFormatInput"));
+        if (FormatValidationText.Visibility == Visibility.Visible && _formatMessageKey is not null)
+        {
+            FormatValidationText.Text = FormatMessage(_formatMessageKey, _formatMessageArgs);
+        }
+    }
+
+    private static string FormatMessage(string key, object[] args) =>
+        args.Length == 0
+            ? LanguageService.Instance.Get(key)
+            : LanguageService.Instance.Format(key, args);
+
+    private void ShowFormatMessage(string key, params object[] args)
+    {
+        _formatMessageKey = key;
+        _formatMessageArgs = args;
+        FormatValidationText.Text = FormatMessage(key, args);
+        FormatValidationText.Visibility = Visibility.Visible;
+    }
+
+    private void HideFormatMessage()
+    {
+        _formatMessageKey = null;
+        _formatMessageArgs = [];
+        FormatValidationText.Visibility = Visibility.Collapsed;
+    }
+
+    private void RebuildFormatChips()
+    {
+        var checkedFormats = new HashSet<string>(
+            _formatChips
+                .Where(pair => pair.Value.IsChecked == true)
+                .Select(pair => pair.Key),
+            StringComparer.OrdinalIgnoreCase);
+        _formatChips.Clear();
+        FormatChipsPanel.Children.Clear();
+
+        foreach (var format in ColorFormatCatalog.All)
+        {
+            var chip = CreateFormatChip(format, isCustom: false);
+            chip.IsChecked = checkedFormats.Contains(format);
+            FormatChipsPanel.Children.Add(chip);
+        }
+
+        foreach (var format in SettingsStore.Current.CustomColorFormats)
+        {
+            var chip = CreateFormatChip(format, isCustom: true);
+            chip.IsChecked = checkedFormats.Contains(format);
+            FormatChipsPanel.Children.Add(chip);
+        }
+
+        FormatChipsPanel.Children.Add(_customFormatInputHost);
+        UpdateFormatChipStates();
+    }
+
+    private ToggleButton CreateFormatChip(string format, bool isCustom)
+    {
+        var chip = new ToggleButton
+        {
+            Tag = format,
+            Style = (Style)FindResource("FormatChipStyle"),
+            Margin = new Thickness(0, 0, 6, 6)
+        };
+        AutomationProperties.SetName(chip, format);
+
+        if (!isCustom)
+        {
+            chip.Content = format;
+        }
+        else
+        {
+            chip.Padding = new Thickness(11, 0, 6, 0);
+            var content = new StackPanel
+            {
+                Orientation = Orientation.Horizontal,
+                VerticalAlignment = VerticalAlignment.Center
+            };
+            content.Children.Add(new TextBlock
+            {
+                Text = format,
+                VerticalAlignment = VerticalAlignment.Center
+            });
+            var removeButton = new IconButton
+            {
+                Icon = (Geometry)FindResource("IconX"),
+                Style = (Style)FindResource("ChipRemoveButtonStyle"),
+                Tag = format,
+                Margin = new Thickness(3, 0, 0, 0)
+            };
+            AutomationProperties.SetName(
+                removeButton,
+                LanguageService.Instance.Format("CustomFormatRemoveFormat", format));
+            removeButton.Click += RemoveCustomFormat_Click;
+            content.Children.Add(removeButton);
+            chip.Content = content;
+        }
+
+        chip.Click += FormatChip_Click;
+        _formatChips[format] = chip;
+        return chip;
+    }
+
+    private void CustomFormatInput_TextChanged(object sender, TextChangedEventArgs e)
+    {
+        if (_customFormatInput.Text.Length > ColorFormatCatalog.MaxCustomFormatLength)
+        {
+            var caretIndex = _customFormatInput.CaretIndex;
+            _customFormatInput.Text = _customFormatInput.Text[..ColorFormatCatalog.MaxCustomFormatLength];
+            _customFormatInput.CaretIndex = Math.Min(
+                caretIndex,
+                ColorFormatCatalog.MaxCustomFormatLength);
+        }
+
+        UpdateCustomFormatInputVisuals();
+    }
+
+    private void CustomFormatInput_GotKeyboardFocus(object sender, KeyboardFocusChangedEventArgs e)
+    {
+        _customFormatInput.CaretIndex = 0;
+        UpdateCustomFormatInputVisuals();
+    }
+
+    private void CustomFormatInput_LostKeyboardFocus(object sender, KeyboardFocusChangedEventArgs e)
+    {
+        if (ReferenceEquals(e.NewFocus, ResetFormatsButton))
+        {
+            UpdateCustomFormatInputVisuals();
+            return;
+        }
+
+        TryValidateCustomFormatInput();
+        UpdateCustomFormatInputVisuals();
+    }
+
+    private void CustomFormatClearButton_Click(object sender, RoutedEventArgs e)
+    {
+        _customFormatInput.Clear();
+        _customFormatInput.Focus();
+        Keyboard.Focus(_customFormatInput);
+    }
+
+    private void TryValidateCustomFormatInput()
+    {
+        var name = _customFormatInput.Text.Trim();
+        if (name.Length == 0)
+        {
+            ClearCustomFormatInputMessage();
+            return;
+        }
+
+        if (!ColorFormatCatalog.TryResolveKnownFormat(name, out _))
+        {
+            ShowFormatMessage("CustomFormatInvalid");
+            _customFormatInput.Clear();
+            return;
+        }
+
+        ClearCustomFormatInputMessage();
+    }
+
+    private void ClearCustomFormatInputMessage()
+    {
+        if (_formatMessageKey is "CustomFormatInvalid" or "CustomFormatExists")
+        {
+            HideFormatMessage();
+        }
+    }
+
+    private void UpdateCustomFormatInputVisuals()
+    {
+        var hasText = _customFormatInput.Text.Length > 0;
+        _customFormatPlaceholder.Visibility = hasText || _customFormatInput.IsKeyboardFocused
+            ? Visibility.Collapsed
+            : Visibility.Visible;
+        _customFormatClearButton.Visibility = hasText
+            ? Visibility.Visible
+            : Visibility.Collapsed;
+
+        var textWidth = 0d;
+        if (hasText)
+        {
+            var typeface = new Typeface(
+                _customFormatInput.FontFamily,
+                _customFormatInput.FontStyle,
+                _customFormatInput.FontWeight,
+                _customFormatInput.FontStretch);
+            var formatted = new FormattedText(
+                _customFormatInput.Text,
+                CultureInfo.CurrentCulture,
+                FlowDirection.LeftToRight,
+                typeface,
+                _customFormatInput.FontSize,
+                Brushes.Black,
+                VisualTreeHelper.GetDpi(this).PixelsPerDip);
+            textWidth = formatted.WidthIncludingTrailingWhitespace;
+        }
+
+        _customFormatInputHost.Width = Math.Clamp(
+            textWidth + 36d,
+            MinCustomFormatInputWidth,
+            MaxCustomFormatInputWidth);
+    }
+
+    private void CustomFormatInput_KeyDown(object sender, KeyEventArgs e)
+    {
+        if (e.Key == Key.Enter)
+        {
+            TryAddCustomFormat();
+            e.Handled = true;
+        }
+        else if (e.Key == Key.Escape)
+        {
+            _customFormatInput.Clear();
+            e.Handled = true;
+        }
+    }
+
+    private void TryAddCustomFormat()
+    {
+        var name = _customFormatInput.Text.Trim();
+        if (name.Length == 0)
+        {
+            return;
+        }
+
+        if (!ColorFormatCatalog.TryResolveKnownFormat(name, out var canonical))
+        {
+            ShowFormatMessage("CustomFormatInvalid");
+            _customFormatInput.Clear();
+            return;
+        }
+
+        if (ColorFormatCatalog.IsBuiltIn(canonical) ||
+            SettingsStore.Current.CustomColorFormats.Any(
+                existing => string.Equals(existing, canonical, StringComparison.OrdinalIgnoreCase)))
+        {
+            ShowFormatMessage("CustomFormatExists");
+            _customFormatInput.Clear();
+            return;
+        }
+
+        try
+        {
+            SettingsStore.AddCustomColorFormat(canonical);
+        }
+        catch
+        {
+            _customFormatInput.Clear();
+            return;
+        }
+
+        _customFormatInput.Clear();
+        HideFormatMessage();
+        RebuildFormatChips();
+        _customFormatInput.Focus();
+        Keyboard.Focus(_customFormatInput);
+    }
+
+    private void RemoveCustomFormat_Click(object sender, RoutedEventArgs e)
+    {
+        if (sender is FrameworkElement { Tag: string format })
+        {
+            var wasSaved = SettingsStore.Current.HomeColorFormats.Any(
+                existing => string.Equals(existing, format, StringComparison.OrdinalIgnoreCase));
+            SettingsStore.RemoveCustomColorFormat(format);
+            RebuildFormatChips();
+            if (wasSaved)
+            {
+                LoadFormatSelection();
+            }
+        }
+
+        e.Handled = true;
+    }
+
+    private void LoadFormatSelection()
+    {
+        var selected = new HashSet<string>(
+            ColorFormatCatalog.NormalizeStored(
+                SettingsStore.Current.HomeColorFormats,
+                SettingsStore.Current.CustomColorFormats),
+            StringComparer.OrdinalIgnoreCase);
+        _updatingFormatChips = true;
+        try
+        {
+            foreach (var (format, chip) in _formatChips)
+            {
+                chip.IsChecked = selected.Contains(format);
+            }
+        }
+        finally
+        {
+            _updatingFormatChips = false;
+        }
+
+        HideFormatMessage();
+        UpdateFormatChipStates();
+        _customFormatInput.Clear();
+        ClearCustomFormatInputFocus();
+    }
+
+    private void FormatChip_Click(object sender, RoutedEventArgs e)
+    {
+        if (_updatingFormatChips)
+        {
+            return;
+        }
+
+        HideFormatMessage();
+        UpdateFormatChipStates();
+    }
+
+    private void UpdateFormatChipStates()
+    {
+        var count = _formatChips.Values.Count(chip => chip.IsChecked == true);
+        var limitReached = count >= ColorFormatCatalog.RequiredCount;
+        foreach (var chip in _formatChips.Values)
+        {
+            chip.IsEnabled = chip.IsChecked == true || !limitReached;
+        }
+
+        UpdateHomeFormatsCount(count);
+    }
+
+    private void UpdateHomeFormatsCount()
+    {
+        var count = _formatChips.Values.Count(chip => chip.IsChecked == true);
+        UpdateHomeFormatsCount(count);
+    }
+
+    private void UpdateHomeFormatsCount(int count)
+    {
+        HomeFormatsCountText.Text = LanguageService.Instance.Format(
+            "HomeFormatsCountFormat",
+            count,
+            ColorFormatCatalog.RequiredCount);
+    }
+
+    private async void SaveFormatsButton_Click(object sender, RoutedEventArgs e)
+    {
+        var selected = ColorFormatCatalog.InCatalogOrder(
+            _formatChips.Values
+                .Where(chip => chip.IsChecked == true)
+                .Select(chip => (string)chip.Tag),
+            SettingsStore.Current.CustomColorFormats);
+        if (selected.Count != ColorFormatCatalog.RequiredCount)
+        {
+            ShowFormatMessage("HomeFormatsRequired");
+            return;
+        }
+
+        try
+        {
+            SettingsStore.UpdateHomeColorFormats(selected);
+        }
+        catch
+        {
+            return;
+        }
+
+        HideFormatMessage();
+        await ShowFormatSavedFeedbackAsync();
+    }
+
+    private async Task ShowFormatSavedFeedbackAsync()
+    {
+        _saveFeedbackCancellation?.Cancel();
+        _saveFeedbackCancellation?.Dispose();
+        var cancellation = new CancellationTokenSource();
+        _saveFeedbackCancellation = cancellation;
+        SaveFormatsButton.Icon = (Geometry)FindResource("IconCheck");
+        SaveFormatsButton.IsActive = true;
+
+        try
+        {
+            await Task.Delay(TimeSpan.FromMilliseconds(1200), cancellation.Token);
+        }
+        catch (OperationCanceledException)
+        {
+            cancellation.Dispose();
+            return;
+        }
+
+        if (ReferenceEquals(_saveFeedbackCancellation, cancellation))
+        {
+            _saveFeedbackCancellation = null;
+            cancellation.Dispose();
+            SaveFormatsButton.Icon = (Geometry)FindResource("IconSave");
+            SaveFormatsButton.IsActive = false;
+        }
+    }
+
+    private void CancelSaveFeedback()
+    {
+        _saveFeedbackCancellation?.Cancel();
+        _saveFeedbackCancellation?.Dispose();
+        _saveFeedbackCancellation = null;
+        if (TryFindResource("IconSave") is Geometry saveIcon)
+        {
+            SaveFormatsButton.Icon = saveIcon;
+        }
+        SaveFormatsButton.IsActive = false;
+    }
+
+    private void ResetFormatsButton_Click(object sender, RoutedEventArgs e)
+    {
+        var defaults = new HashSet<string>(
+            ColorFormatCatalog.Defaults,
+            StringComparer.OrdinalIgnoreCase);
+        _updatingFormatChips = true;
+        try
+        {
+            foreach (var (format, chip) in _formatChips)
+            {
+                chip.IsChecked = defaults.Contains(format);
+            }
+        }
+        finally
+        {
+            _updatingFormatChips = false;
+        }
+
+        HideFormatMessage();
+        UpdateFormatChipStates();
+        _customFormatInput.Clear();
+        ResetFormatsButton.Focus();
     }
 
     private void LanguageComboBox_DropDownOpened(object? sender, EventArgs e)
@@ -145,40 +645,6 @@ public partial class SettingsView : UserControl
         }
     }
 
-    private void UpdateThemeSelectionTransform()
-    {
-        var index = ThemeService.CurrentMode switch
-        {
-            AppTheme.System => 0,
-            AppTheme.Light => 1,
-            AppTheme.Dark => 2,
-            _ => 0
-        };
-
-        var options = new[] { SystemThemeOption, LightThemeOption, DarkThemeOption };
-        var widths = new double[options.Length];
-        for (var i = 0; i < options.Length; i++)
-        {
-            widths[i] = options[i].ActualWidth > 0
-                ? options[i].ActualWidth
-                : options[i].DesiredSize.Width;
-        }
-
-        var selectedWidth = widths[index] > 0 ? widths[index] : 76d;
-        var target = 0d;
-        for (var i = 0; i < index; i++)
-        {
-            target += widths[i] > 0 ? widths[i] : 72d;
-        }
-
-        ThemeSelection.Width = selectedWidth;
-        var animation = new DoubleAnimation(target, TimeSpan.FromMilliseconds(220))
-        {
-            EasingFunction = new CubicEase { EasingMode = EasingMode.EaseOut }
-        };
-        ThemeSelectionTranslate.BeginAnimation(TranslateTransform.XProperty, animation);
-    }
-
     private void UpdateThemeSelection()
     {
         _updatingThemeSelection = true;
@@ -191,7 +657,6 @@ public partial class SettingsView : UserControl
         finally
         {
             _updatingThemeSelection = false;
-            UpdateThemeSelectionTransform();
         }
     }
 
@@ -343,6 +808,47 @@ public partial class SettingsView : UserControl
         {
             CancelShortcutCapture();
         }
+
+        ClearCustomFormatInputFocusIfOutside(e.OriginalSource as DependencyObject);
+    }
+
+    internal void ClearCustomFormatInputFocusIfOutside(DependencyObject? source)
+    {
+        if (_customFormatInput.IsKeyboardFocused &&
+            !IsWithinCustomFormatInput(source) &&
+            !IsWithinResetFormatsButton(source))
+        {
+            ClearCustomFormatInputFocus();
+        }
+    }
+
+    private void ClearCustomFormatInputFocus()
+    {
+        FocusManager.SetFocusedElement(FocusManager.GetFocusScope(_customFormatInput), null);
+        Keyboard.ClearFocus();
+    }
+
+    private bool IsWithinCustomFormatInput(DependencyObject? source) =>
+        IsWithinElement(source, _customFormatInputHost);
+
+    private bool IsWithinResetFormatsButton(DependencyObject? source) =>
+        IsWithinElement(source, ResetFormatsButton);
+
+    private static bool IsWithinElement(DependencyObject? source, DependencyObject target)
+    {
+        while (source is not null)
+        {
+            if (ReferenceEquals(source, target))
+            {
+                return true;
+            }
+
+            source = source is Visual
+                ? VisualTreeHelper.GetParent(source)
+                : LogicalTreeHelper.GetParent(source);
+        }
+
+        return false;
     }
 
     private void OnSettingsPreviewKeyDown(object sender, KeyEventArgs e)
@@ -414,25 +920,17 @@ public partial class SettingsView : UserControl
         if (e.NewValue is false)
         {
             CancelShortcutCapture();
+            _customFormatInput.Clear();
+            ClearCustomFormatInputFocus();
         }
-    }
-
-    private bool IsWithinShortcutButton(DependencyObject? source)
-    {
-        while (source is not null)
+        else if (e.NewValue is true)
         {
-            if (ReferenceEquals(source, ShortcutButton))
-            {
-                return true;
-            }
-
-            source = source is Visual
-                ? VisualTreeHelper.GetParent(source)
-                : LogicalTreeHelper.GetParent(source);
+            LoadFormatSelection();
         }
-
-        return false;
     }
+
+    private bool IsWithinShortcutButton(DependencyObject? source) =>
+        IsWithinElement(source, ShortcutButton);
 
     private void FontLicenseButton_Click(object sender, RoutedEventArgs e) =>
         ShowLicenseDialog(
@@ -516,6 +1014,6 @@ public partial class SettingsView : UserControl
         }
 
         var version = assembly.GetName().Version;
-        return version is null ? "1.0.0" : version.ToString(3);
+        return version is null ? "1.0.1" : version.ToString(3);
     }
 }

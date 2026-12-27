@@ -268,6 +268,164 @@ public class SettingsStoreTests : IDisposable
         Assert.Equal("zh-CN", SettingsStore.NormalizeLanguageCode(null));
     }
 
+    [Fact]
+    public void Load_LegacyFileWithoutHomeColorFormats_DefaultsToHexRgbHsl()
+    {
+        File.WriteAllText(
+            SettingsPath,
+            "{\"schemaVersion\":1,\"theme\":\"dark\",\"history\":[]}");
+
+        var settings = SettingsStore.Load(SettingsPath);
+
+        Assert.Equal(["HEX", "RGB", "HSL"], settings.HomeColorFormats);
+    }
+
+    [Fact]
+    public void SaveAndLoad_RoundTripsHomeColorFormats()
+    {
+        SettingsStore.Save(
+            new AppSettings(AppTheme.Light, [])
+            {
+                HomeColorFormats = ["HSL", "CMYK", "OKLCH"]
+            },
+            SettingsPath);
+
+        using (var document = JsonDocument.Parse(File.ReadAllText(SettingsPath)))
+        {
+            Assert.Equal(
+                new[] { "HSL", "CMYK", "OKLCH" },
+                document.RootElement
+                    .GetProperty("homeColorFormats")
+                    .EnumerateArray()
+                    .Select(item => item.GetString())
+                    .ToArray());
+        }
+
+        var loaded = SettingsStore.Load(SettingsPath);
+        Assert.Equal(["HSL", "CMYK", "OKLCH"], loaded.HomeColorFormats);
+    }
+
+    [Fact]
+    public void Load_InvalidHomeColorFormats_FallsBackToDefaults()
+    {
+        File.WriteAllText(
+            SettingsPath,
+            "{\"schemaVersion\":1,\"theme\":\"light\",\"history\":[],\"homeColorFormats\":[\"HEX\",\"NOPE\"]}");
+
+        var settings = SettingsStore.Load(SettingsPath);
+
+        Assert.Equal(ColorFormatCatalog.Defaults, settings.HomeColorFormats);
+    }
+
+    [Fact]
+    public void InitializedStore_PersistsHomeColorFormatsAndRaisesChanged()
+    {
+        SettingsStore.Initialize(SettingsPath);
+        var raised = 0;
+        EventHandler handler = (_, _) => raised++;
+        SettingsStore.HomeColorFormatsChanged += handler;
+        try
+        {
+            SettingsStore.UpdateHomeColorFormats(["OKLCH", "HSB", "HEX"]);
+
+            Assert.Equal(["OKLCH", "HSB", "HEX"], SettingsStore.Current.HomeColorFormats);
+            Assert.Equal(["OKLCH", "HSB", "HEX"], SettingsStore.Load(SettingsPath).HomeColorFormats);
+            Assert.Equal(1, raised);
+        }
+        finally
+        {
+            SettingsStore.HomeColorFormatsChanged -= handler;
+        }
+    }
+
+    [Fact]
+    public void UpdateHomeColorFormats_RequiresExactlyThreeValidFormats()
+    {
+        SettingsStore.Initialize(SettingsPath);
+
+        Assert.Throws<ArgumentException>(() => SettingsStore.UpdateHomeColorFormats(["HEX", "RGB"]));
+        Assert.Throws<ArgumentException>(() => SettingsStore.UpdateHomeColorFormats(["HEX", "RGB", "BAD"]));
+        Assert.Equal(ColorFormatCatalog.Defaults, SettingsStore.Current.HomeColorFormats);
+    }
+
+    [Fact]
+    public void SaveAndLoad_RoundTripsCustomColorFormats()
+    {
+        SettingsStore.Save(
+            new AppSettings(AppTheme.Light, [])
+            {
+                HomeColorFormats = ["HEX", "LAB", "XYZ"],
+                CustomColorFormats = ["LAB", "XYZ"]
+            },
+            SettingsPath);
+
+        using (var document = JsonDocument.Parse(File.ReadAllText(SettingsPath)))
+        {
+            Assert.Equal(
+                new[] { "LAB", "XYZ" },
+                document.RootElement
+                    .GetProperty("customColorFormats")
+                    .EnumerateArray()
+                    .Select(item => item.GetString())
+                    .ToArray());
+        }
+
+        var loaded = SettingsStore.Load(SettingsPath);
+        Assert.Equal(["LAB", "XYZ"], loaded.CustomColorFormats);
+        Assert.Equal(["HEX", "LAB", "XYZ"], loaded.HomeColorFormats);
+    }
+
+    [Fact]
+    public void AddCustomColorFormat_RejectsInvalidAndDuplicateEntries()
+    {
+        SettingsStore.Initialize(SettingsPath);
+
+        Assert.Throws<ArgumentException>(() => SettingsStore.AddCustomColorFormat("HEX"));
+        Assert.Throws<ArgumentException>(() => SettingsStore.AddCustomColorFormat("  "));
+        Assert.Throws<ArgumentException>(() => SettingsStore.AddCustomColorFormat("ABCDEFGHIJKLMNOPQ"));
+        Assert.Throws<ArgumentException>(() => SettingsStore.AddCustomColorFormat("Brand"));
+
+        SettingsStore.AddCustomColorFormat("lab");
+        Assert.Equal("LAB", SettingsStore.Current.CustomColorFormats[0]);
+        Assert.Throws<ArgumentException>(() => SettingsStore.AddCustomColorFormat("LAB"));
+    }
+
+    [Fact]
+    public void InitializedStore_AddsAndRemovesCustomColorFormats()
+    {
+        SettingsStore.Initialize(SettingsPath);
+        var customRaised = 0;
+        var homeRaised = 0;
+        EventHandler customHandler = (_, _) => customRaised++;
+        EventHandler homeHandler = (_, _) => homeRaised++;
+        SettingsStore.CustomColorFormatsChanged += customHandler;
+        SettingsStore.HomeColorFormatsChanged += homeHandler;
+        try
+        {
+            SettingsStore.AddCustomColorFormat("LAB");
+            Assert.Equal(["LAB"], SettingsStore.Current.CustomColorFormats);
+            Assert.Equal(["LAB"], SettingsStore.Load(SettingsPath).CustomColorFormats);
+            Assert.Equal(1, customRaised);
+            Assert.Equal(0, homeRaised);
+
+            SettingsStore.UpdateHomeColorFormats(["HEX", "RGB", "LAB"]);
+            Assert.Equal(["HEX", "RGB", "LAB"], SettingsStore.Current.HomeColorFormats);
+            Assert.Equal(1, homeRaised);
+
+            SettingsStore.RemoveCustomColorFormat("LAB");
+            Assert.Empty(SettingsStore.Current.CustomColorFormats);
+            Assert.Equal(ColorFormatCatalog.Defaults, SettingsStore.Current.HomeColorFormats);
+            Assert.Equal(ColorFormatCatalog.Defaults, SettingsStore.Load(SettingsPath).HomeColorFormats);
+            Assert.Equal(2, homeRaised);
+            Assert.Equal(2, customRaised);
+        }
+        finally
+        {
+            SettingsStore.CustomColorFormatsChanged -= customHandler;
+            SettingsStore.HomeColorFormatsChanged -= homeHandler;
+        }
+    }
+
     [Theory]
     [InlineData(0, "0 / 11")]
     [InlineData(7, "7 / 11")]

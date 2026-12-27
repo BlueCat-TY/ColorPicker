@@ -75,6 +75,27 @@ public class LanguageServiceTests : IDisposable
     }
 
     [Fact]
+    public void BuiltInLanguages_IncludeHomeColorFormatTexts()
+    {
+        var service = new LanguageService();
+        service.Initialize("zh-CN", _directory);
+
+        Assert.Equal("主页展示颜色格式", service["HomeFormatsLabel"]);
+        Assert.Equal("已选 {0}/{1}", service["HomeFormatsCountFormat"]);
+        Assert.Equal("请选择 3 个颜色格式后再保存", service["HomeFormatsRequired"]);
+
+        service.SetLanguage("zh-TW");
+        Assert.Equal("主頁顯示色彩格式", service["HomeFormatsLabel"]);
+        Assert.Equal("儲存", service["Save"]);
+        Assert.Equal("重設", service["Reset"]);
+
+        service.SetLanguage("en");
+        Assert.Equal("Home color formats", service["HomeFormatsLabel"]);
+        Assert.Equal("Select 3 color formats before saving", service["HomeFormatsRequired"]);
+        Assert.Equal("Copy OKLCH", service["CopyOklch"]);
+    }
+
+    [Fact]
     public void Initialize_ReadsUserOverridesFromLanguageFile()
     {
         var service = new LanguageService();

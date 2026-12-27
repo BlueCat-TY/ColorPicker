@@ -87,7 +87,7 @@ public static class ColorBackgroundService
 
         var lightPreviewText = ContrastRatio(Color.FromRgb(0xFF, 0xFF, 0xFF), _currentColor) >= MinAccentContrast;
         themeResources["PreviewActionBackgroundBrush"] = CreateFrozenBrush(
-            lightPreviewText ? Color.FromRgb(0xFF, 0xFF, 0xFF) : Color.FromRgb(0x1E, 0x29, 0x23));
+            ResolvePreviewActionBackgroundColor(_currentColor));
         themeResources["PreviewActionForegroundBrush"] = CreateFrozenBrush(
             lightPreviewText ? Color.FromRgb(0x1E, 0x29, 0x23) : Color.FromRgb(0xFF, 0xFF, 0xFF));
         themeResources["PreviewActionHoverBorderBrush"] = CreateFrozenBrush(
@@ -148,6 +148,11 @@ public static class ColorBackgroundService
         ContrastRatio(Color.FromRgb(0xFF, 0xFF, 0xFF), currentColor) >= MinAccentContrast
             ? Color.FromRgb(0xFF, 0xFF, 0xFF)
             : Color.FromRgb(0x1E, 0x29, 0x23);
+
+    internal static Color ResolvePreviewActionBackgroundColor(Color currentColor) =>
+        ContrastRatio(Color.FromRgb(0xFF, 0xFF, 0xFF), currentColor) >= MinAccentContrast
+            ? Color.FromRgb(0xFF, 0xFF, 0xFF)
+            : Color.FromRgb(0x25, 0x25, 0x25);
     internal static Color ResolvePreviewCaretColor(Color currentColor) =>
         ContrastRatio(Color.FromRgb(0xFF, 0xFF, 0xFF), currentColor) >= MinAccentContrast
             ? Color.FromRgb(0xFF, 0xFF, 0xFF)

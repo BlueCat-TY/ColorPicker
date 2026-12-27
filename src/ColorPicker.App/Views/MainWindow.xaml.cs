@@ -35,6 +35,7 @@ public partial class MainWindow : Window
         PreviewKeyDown += OnMainWindowPreviewKeyDown;
         _globalHotkey.Pressed += OnGlobalHotkeyPressed;
         ShortcutService.Changed += OnShortcutChanged;
+        SettingsStore.HomeColorFormatsChanged += OnHomeColorFormatsChanged;
         SettingsPanel.ClearHistoryRequested += OnClearHistoryRequested;
         PreviewMouseLeftButtonDown += Window_PreviewMouseLeftButtonDown;
         ShadeRail.SelectionChanged += OnShadeSelectionChanged;
@@ -62,6 +63,8 @@ public partial class MainWindow : Window
         {
             return;
         }
+
+        SettingsPanel.ClearCustomFormatInputFocusIfOutside(e.OriginalSource as DependencyObject);
 
         if (!IsWithinColorInput(e.OriginalSource as DependencyObject))
         {
@@ -135,6 +138,7 @@ public partial class MainWindow : Window
         LanguageService.Instance.LanguageChanged -= OnLanguageChanged;
         _globalHotkey.Pressed -= OnGlobalHotkeyPressed;
         ShortcutService.Changed -= OnShortcutChanged;
+        SettingsStore.HomeColorFormatsChanged -= OnHomeColorFormatsChanged;
         _globalHotkey.Dispose();
         SettingsPanel.ClearHistoryRequested -= OnClearHistoryRequested;
         _trayIcon?.Dispose();
@@ -260,7 +264,29 @@ public partial class MainWindow : Window
     {
         UpdateThemeUi();
         UpdatePinUi();
+        UpdateFormatRows(_colorState.CurrentColor);
         PageTitle.Text = LanguageService.Instance.Get(_showingSettings ? "SettingsTitle" : "AppTitle");
+    }
+
+    private void OnHomeColorFormatsChanged(object? sender, EventArgs e)
+    {
+        ResetCopyFeedback();
+        RefreshColorState(addToHistory: false);
+    }
+
+    private void ResetCopyFeedback()
+    {
+        foreach (var cancellation in _copyFeedbackCancellations.Values)
+        {
+            cancellation.Cancel();
+        }
+
+        _copyFeedbackCancellations.Clear();
+        foreach (var button in new[] { FormatCopyButton0, FormatCopyButton1, FormatCopyButton2 })
+        {
+            button.Icon = (Geometry)FindResource("IconCopy");
+            button.IsActive = false;
+        }
     }
 
     private void ApplyCardBackground()
@@ -433,7 +459,6 @@ public partial class MainWindow : Window
     {
         MainView.Visibility = show ? Visibility.Collapsed : Visibility.Visible;
         SettingsSurface.Visibility = show ? Visibility.Visible : Visibility.Collapsed;
-        SettingsHeaderDivider.Visibility = show ? Visibility.Visible : Visibility.Collapsed;
         _showingSettings = show;
         ApplyCardBackground();
         BackButton.Visibility = show ? Visibility.Visible : Visibility.Collapsed;
@@ -453,19 +478,10 @@ public partial class MainWindow : Window
         }
 
         var formatKey = button.Tag as string;
-        var labelKey = formatKey switch
-        {
-            "RGB" => "CopyRgb",
-            "HSL" => "CopyHsl",
-            _ => "CopyHex"
-        };
+        var format = formatKey ?? "HEX";
+        var labelKey = ColorFormatter.CopyLabelKey(format);
         var color = _colorState.CurrentColor;
-        var text = formatKey switch
-        {
-            "RGB" => ColorFormatter.ToRgb(color),
-            "HSL" => ColorFormatter.ToHsl(color),
-            _ => ColorFormatter.ToHex(color)
-        };
+        var text = ColorFormatter.Format(color, format);
 
         try
         {
@@ -639,10 +655,28 @@ public partial class MainWindow : Window
         var hex = ColorFormatter.ToHex(color);
         _colorInputBeforeEdit = hex;
         ColorValueInput.Text = hex;
-        HexValueText.Text = hex;
-        RgbValueText.Text = ColorFormatter.ToRgb(color);
-        HslValueText.Text = ColorFormatter.ToHsl(color);
+        UpdateFormatRows(color);
         SettingsPanel.UpdateHistoryCount(_colorState.History.Count);
+    }
+
+    private void UpdateFormatRows(Color color)
+    {
+        var formats = ColorFormatCatalog.NormalizeStored(
+            SettingsStore.Current.HomeColorFormats,
+            SettingsStore.Current.CustomColorFormats);
+        var labels = new[] { FormatLabel0, FormatLabel1, FormatLabel2 };
+        var values = new[] { FormatValue0, FormatValue1, FormatValue2 };
+        var buttons = new[] { FormatCopyButton0, FormatCopyButton1, FormatCopyButton2 };
+        for (var index = 0; index < buttons.Length; index++)
+        {
+            var format = formats[index];
+            labels[index].Text = format;
+            values[index].Text = ColorFormatter.Format(color, format);
+            buttons[index].Tag = format;
+            AutomationProperties.SetName(
+                buttons[index],
+                LanguageService.Instance.Get(ColorFormatter.CopyLabelKey(format)));
+        }
     }
 }
 

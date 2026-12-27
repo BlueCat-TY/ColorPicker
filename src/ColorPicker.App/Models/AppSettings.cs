@@ -8,5 +8,9 @@ public sealed record AppSettings(
     bool MinimizeToTray = false,
     string Language = "zh-CN")
 {
+    public IReadOnlyList<string> HomeColorFormats { get; init; } = ColorFormatCatalog.Defaults;
+
+    public IReadOnlyList<string> CustomColorFormats { get; init; } = [];
+
     public static AppSettings Default => new(AppTheme.System, [], false);
 }

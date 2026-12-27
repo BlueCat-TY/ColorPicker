@@ -10,15 +10,15 @@
     <SolidColorBrush x:Key="PinnedIconBrush" Color="#D46A6A" />
     <SolidColorBrush x:Key="PinnedIconBackgroundBrush" Color="#33D46A6A" />
     <SolidColorBrush x:Key="CopyIconBrush" Color="#747C77" />
-    <SolidColorBrush x:Key="CopyButtonHoverBackgroundBrush" Color="#CC262D29" />
-    <SolidColorBrush x:Key="CopyButtonAccentBrush" Color="#434343" />
+    <SolidColorBrush x:Key="CopyButtonHoverBackgroundBrush" Color="#26FFFFFF" />
+    <SolidColorBrush x:Key="CopyButtonAccentBrush" Color="#F2F2F2" />
     <SolidColorBrush x:Key="CopySuccessForegroundBrush" Color="#4AB863" />
     <SolidColorBrush x:Key="SurfaceBrush" Color="#242424" />
     <SolidColorBrush x:Key="TextBrush" Color="#F2F2F2" />
     <SolidColorBrush x:Key="MutedBrush" Color="#A7B2AA" />
     <SolidColorBrush x:Key="LinkBrush" Color="#6CB6FF" />
     <SolidColorBrush x:Key="LinkHoverBrush" Color="#9CCBFF" />
-    <SolidColorBrush x:Key="SoftBrush" Color="#4A4A4A" />
+    <SolidColorBrush x:Key="SoftBrush" Color="#383838" />
     <SolidColorBrush x:Key="AccentBrush" Color="#8CE0A4" />
     <SolidColorBrush x:Key="AccentTintBrush" Color="#2E8CE0A4" />
     <SolidColorBrush x:Key="AccentTintStrongBrush" Color="#458CE0A4" />
@@ -39,9 +39,13 @@
     <SolidColorBrush x:Key="SettingsAccentBrush" Color="#539EFF" />
     <SolidColorBrush x:Key="SettingsAccentTintBrush" Color="#2E539EFF" />
     <SolidColorBrush x:Key="SettingsDividerBrush" Color="#474747" />
+    <SolidColorBrush x:Key="SettingsCardBrush" Color="#2C2C2C" />
+    <SolidColorBrush x:Key="SettingsCardBorderBrush" Color="#3E3E3E" />
+    <SolidColorBrush x:Key="SettingsCardDividerBrush" Color="#383838" />
+    <SolidColorBrush x:Key="SettingsEmphasisBrush" Color="#067FD7" />
     <SolidColorBrush x:Key="SettingsMutedBrush" Color="#ABABAB" />
     <SolidColorBrush x:Key="SettingsControlBorderBrush" Color="#666666" />
-    <SolidColorBrush x:Key="ControlSurfaceBrush" Color="#4A4A4A" />
+    <SolidColorBrush x:Key="ControlSurfaceBrush" Color="#383838" />
     <SolidColorBrush x:Key="IconHoverBrush" Color="#17FFFFFF" />
     <SolidColorBrush x:Key="PreviewButtonBackgroundBrush" Color="#EDFFFFFF" />
     <SolidColorBrush x:Key="PreviewButtonBorderBrush" Color="#9CFFFFFF" />
@@ -78,9 +82,10 @@
                       ShadowDepth="0"
                       Opacity="0.38" />
 
-    <SolidColorBrush x:Key="SegmentGroupBackgroundBrush" Color="#565656" />
-    <SolidColorBrush x:Key="SegmentGroupBorderBrush" Color="#6E6E6E" />
-    <SolidColorBrush x:Key="SegmentSelectedFillBrush" Color="#222222" />
+    <SolidColorBrush x:Key="SegmentGroupBackgroundBrush" Color="#414141" />
+    <SolidColorBrush x:Key="SegmentGroupBorderBrush" Color="#585858" />
+    <SolidColorBrush x:Key="SegmentDividerBrush" Color="#555555" />
+    <SolidColorBrush x:Key="SegmentSelectedFillBrush" Color="#539EFF" />
     <SolidColorBrush x:Key="SegmentSelectedTextBrush" Color="#FFFFFF" />
     <SolidColorBrush x:Key="SegmentIdleTextBrush" Color="#E0E0E0" />
     <DropShadowEffect x:Key="SegmentSelectedShadowEffect"

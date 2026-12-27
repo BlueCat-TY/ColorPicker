@@ -184,8 +184,8 @@ public class ProjectSmokeTests
                 var darkSettingsAccent = Assert.IsType<SolidColorBrush>(
                     app.TryFindResource("SettingsAccentBrush")).Color;
                 Assert.Equal(Color.FromRgb(0x53, 0x9E, 0xFF), darkSettingsAccent);
-                Assert.Equal(Color.FromRgb(0x43, 0x43, 0x43), Assert.IsType<SolidColorBrush>(app.TryFindResource("CopyButtonAccentBrush")).Color);
-                Assert.Equal(Color.FromArgb(0xCC, 0x26, 0x2D, 0x29), Assert.IsType<SolidColorBrush>(app.TryFindResource("CopyButtonHoverBackgroundBrush")).Color);
+                Assert.Equal(Color.FromRgb(0xF2, 0xF2, 0xF2), Assert.IsType<SolidColorBrush>(app.TryFindResource("CopyButtonAccentBrush")).Color);
+                Assert.Equal(Color.FromArgb(0x26, 0xFF, 0xFF, 0xFF), Assert.IsType<SolidColorBrush>(app.TryFindResource("CopyButtonHoverBackgroundBrush")).Color);
                 Assert.Equal(Color.FromRgb(0x4A, 0xB8, 0x63), Assert.IsType<SolidColorBrush>(app.TryFindResource("CopySuccessForegroundBrush")).Color);
                 Assert.Null(app.TryFindResource("CopySuccessBackgroundBrush"));
                 Assert.Equal(
@@ -209,6 +209,13 @@ public class ProjectSmokeTests
                     Assert.True(geometry.Bounds.Width > 0 && geometry.Bounds.Height > 0, $"{key} has invalid bounds.");
                 }
 
+                foreach (var key in new[] { "IconGem", "IconTag", "IconSave", "IconRefreshCw" })
+                {
+                    var geometry = Assert.IsAssignableFrom<Geometry>(app.TryFindResource(key));
+                    Assert.False(geometry.Bounds.IsEmpty, $"{key} has empty bounds.");
+                    Assert.True(geometry.Bounds.Width > 0 && geometry.Bounds.Height > 0, $"{key} has invalid bounds.");
+                }
+
                 var view = new SettingsView();
                 var fontLicenseButton = Assert.IsType<Button>(view.FindName("FontLicenseButton"));
                 var lucideLicenseButton = Assert.IsType<Button>(view.FindName("LucideLicenseButton"));
@@ -217,7 +224,14 @@ public class ProjectSmokeTests
                 Assert.Same(linksPanel, VisualTreeHelper.GetParent(lucideLicenseButton));
                 Assert.NotNull(view.FindName("ShortcutButton"));
                 var capsule = Assert.IsType<Border>(view.FindName("ThemeCapsule"));
-                Assert.Equal(new CornerRadius(18), capsule.CornerRadius);
+                Assert.Equal(new CornerRadius(14), capsule.CornerRadius);
+                Assert.Null(view.FindName("ThemeSelection"));
+                var systemOption = Assert.IsType<SegmentRadioButton>(view.FindName("SystemThemeOption"));
+                var lightOption = Assert.IsType<SegmentRadioButton>(view.FindName("LightThemeOption"));
+                var darkOption = Assert.IsType<SegmentRadioButton>(view.FindName("DarkThemeOption"));
+                Assert.Equal(new CornerRadius(14, 0, 0, 14), systemOption.CornerRadius);
+                Assert.Equal(new CornerRadius(0), lightOption.CornerRadius);
+                Assert.Equal(new CornerRadius(0, 14, 14, 0), darkOption.CornerRadius);
 
                 var actionStyle = Assert.IsType<Style>(app.FindResource("ActionButtonStyle"));
                 var templateSetter = actionStyle.Setters

@@ -22,6 +22,10 @@ public static class SettingsStore
 
     public static AppSettings Current => _current;
 
+    public static event EventHandler? HomeColorFormatsChanged;
+
+    public static event EventHandler? CustomColorFormatsChanged;
+
     public static string DefaultSettingsPath
     {
         get
@@ -116,6 +120,64 @@ public static class SettingsStore
         PersistCurrent();
     }
 
+    public static void UpdateHomeColorFormats(IReadOnlyList<string> formats)
+    {
+        var normalized = ColorFormatCatalog.NormalizeSelection(formats, _current.CustomColorFormats);
+        if (normalized.Count != ColorFormatCatalog.RequiredCount)
+        {
+            throw new ArgumentException("必须选择 3 个颜色格式。", nameof(formats));
+        }
+
+        _current = _current with { HomeColorFormats = normalized };
+        PersistCurrent();
+        HomeColorFormatsChanged?.Invoke(null, EventArgs.Empty);
+    }
+
+    public static void AddCustomColorFormat(string format)
+    {
+        if (!ColorFormatCatalog.TryResolveKnownFormat(format, out var canonical) ||
+            ColorFormatCatalog.IsBuiltIn(canonical) ||
+            _current.CustomColorFormats.Any(
+                existing => string.Equals(existing, canonical, StringComparison.OrdinalIgnoreCase)))
+        {
+            throw new ArgumentException("无效或重复的颜色格式标签。", nameof(format));
+        }
+
+        _current = _current with
+        {
+            CustomColorFormats = [.. _current.CustomColorFormats, canonical]
+        };
+        PersistCurrent();
+        CustomColorFormatsChanged?.Invoke(null, EventArgs.Empty);
+    }
+
+    public static void RemoveCustomColorFormat(string format)
+    {
+        var remaining = _current.CustomColorFormats
+            .Where(existing => !string.Equals(existing, format, StringComparison.OrdinalIgnoreCase))
+            .ToArray();
+        if (remaining.Length == _current.CustomColorFormats.Count)
+        {
+            return;
+        }
+
+        var homeFormats = ColorFormatCatalog.NormalizeStored(_current.HomeColorFormats, remaining);
+        var homeChanged = !homeFormats.SequenceEqual(
+            _current.HomeColorFormats,
+            StringComparer.OrdinalIgnoreCase);
+        _current = _current with
+        {
+            CustomColorFormats = remaining,
+            HomeColorFormats = homeFormats
+        };
+        PersistCurrent();
+        CustomColorFormatsChanged?.Invoke(null, EventArgs.Empty);
+        if (homeChanged)
+        {
+            HomeColorFormatsChanged?.Invoke(null, EventArgs.Empty);
+        }
+    }
+
     internal static AppSettings Load(string path)
     {
         if (!File.Exists(path))
@@ -137,7 +199,12 @@ public static class SettingsStore
             }
 
             var language = NormalizeLanguageCode(dto.Language);
-            return new AppSettings(theme, NormalizeHistory(dto.History), dto.MinimizeToTray, language);
+            var customFormats = ColorFormatCatalog.NormalizeCustomFormats(dto.CustomColorFormats);
+            return new AppSettings(theme, NormalizeHistory(dto.History), dto.MinimizeToTray, language)
+            {
+                HomeColorFormats = ColorFormatCatalog.NormalizeStored(dto.HomeColorFormats, customFormats),
+                CustomColorFormats = customFormats
+            };
         }
         catch (JsonException)
         {
@@ -164,13 +231,16 @@ public static class SettingsStore
         var history = NormalizeColors(settings.History)
             .Select(ToHex)
             .ToArray();
+        var customFormats = ColorFormatCatalog.NormalizeCustomFormats(settings.CustomColorFormats);
         var dto = new SettingsDto
         {
             SchemaVersion = CurrentSchemaVersion,
             Theme = FormatTheme(settings.Theme),
             History = history,
             MinimizeToTray = settings.MinimizeToTray,
-            Language = NormalizeLanguageCode(settings.Language)
+            Language = NormalizeLanguageCode(settings.Language),
+            HomeColorFormats = ColorFormatCatalog.NormalizeStored(settings.HomeColorFormats, customFormats).ToArray(),
+            CustomColorFormats = customFormats.ToArray()
         };
 
         var temporaryPath = Path.Combine(
@@ -387,5 +457,9 @@ public static class SettingsStore
         public bool MinimizeToTray { get; set; }
 
         public string? Language { get; set; }
+
+        public string?[]? HomeColorFormats { get; set; }
+
+        public string?[]? CustomColorFormats { get; set; }
     }
 }

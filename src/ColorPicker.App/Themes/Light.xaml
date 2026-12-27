@@ -39,6 +39,10 @@
     <SolidColorBrush x:Key="SettingsAccentBrush" Color="#0C4C95" />
     <SolidColorBrush x:Key="SettingsAccentTintBrush" Color="#2E0C4C95" />
     <SolidColorBrush x:Key="SettingsDividerBrush" Color="#E5E5E5" />
+    <SolidColorBrush x:Key="SettingsCardBrush" Color="#FFFFFF" />
+    <SolidColorBrush x:Key="SettingsCardBorderBrush" Color="#E3E3E3" />
+    <SolidColorBrush x:Key="SettingsCardDividerBrush" Color="#F0F0F0" />
+    <SolidColorBrush x:Key="SettingsEmphasisBrush" Color="#067FD7" />
     <SolidColorBrush x:Key="SettingsMutedBrush" Color="#5E5E5E" />
     <SolidColorBrush x:Key="SettingsControlBorderBrush" Color="#C4C4C4" />
     <SolidColorBrush x:Key="ControlSurfaceBrush" Color="#FFFFFF" />
@@ -78,10 +82,11 @@
                       ShadowDepth="0"
                       Opacity="0.24" />
 
-    <SolidColorBrush x:Key="SegmentGroupBackgroundBrush" Color="#DCDCDC" />
-    <SolidColorBrush x:Key="SegmentGroupBorderBrush" Color="#BDBDBD" />
-    <SolidColorBrush x:Key="SegmentSelectedFillBrush" Color="#FFFFFF" />
-    <SolidColorBrush x:Key="SegmentSelectedTextBrush" Color="#1E1E1E" />
+    <SolidColorBrush x:Key="SegmentGroupBackgroundBrush" Color="#F2F2F2" />
+    <SolidColorBrush x:Key="SegmentGroupBorderBrush" Color="#D4D4D4" />
+    <SolidColorBrush x:Key="SegmentDividerBrush" Color="#D0D0D0" />
+    <SolidColorBrush x:Key="SegmentSelectedFillBrush" Color="#0C4C95" />
+    <SolidColorBrush x:Key="SegmentSelectedTextBrush" Color="#FFFFFF" />
     <SolidColorBrush x:Key="SegmentIdleTextBrush" Color="#5A5A5A" />
     <DropShadowEffect x:Key="SegmentSelectedShadowEffect"
                       Color="#000000"

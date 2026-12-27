@@ -19,6 +19,10 @@ Windows 10 / 11 x64 桌面屏幕取色工具，采用 WPF 编写，默认单文�
 | --- | --- | --- | --- |
 | <img src="docs/screenshots/main-light.png" width="190" alt="主界面 · 浅色"> | <img src="docs/screenshots/main-dark.png" width="190" alt="主界面 · 深色"> | <img src="docs/screenshots/settings-light.png" width="190" alt="设置页 · 浅色"> | <img src="docs/screenshots/settings-dark.png" width="190" alt="设置页 · 深色"> |
 
+| 主页展示颜色格式 · 设置 | 主页展示颜色格式 · 主界面 | | |
+| --- | --- | --- | --- |
+| <img src="docs/screenshots/settings-home-formats.png" width="190" alt="自定义主页展示颜色格式 · 设置"> | <img src="docs/screenshots/main-home-formats.png" width="190" alt="自定义主页展示颜色格式 · 主界面"> | | |
+
 | 设置页 · 繁體中文 | 设置页 · English | 取色预览 · 1× | 取色预览 · 2.5× |
 | --- | --- | --- | --- |
 | <img src="docs/screenshots/settings-zh-TW.png" width="190" alt="设置页 · 繁體中文"> | <img src="docs/screenshots/settings-en.png" width="190" alt="设置页 · English"> | <img src="docs/screenshots/capture-1x.png" width="190" alt="取色预览 · 1×"> | <img src="docs/screenshots/capture-2.5x.png" width="190" alt="取色预览 · 2.5×"> |
@@ -32,7 +36,7 @@ Windows 10 / 11 x64 桌面屏幕取色工具，采用 WPF 编写，默认单文�
 - **屏幕吸管取色**：多显示器冻结画面、放大镜、十字准星、滚轮缩放、方向键逐像素微调，支持确认与取消。
 - **20 档感知均匀色阶**：使用 OKLCH 生成更暗和更亮的连续变化，基准档位会根据当前颜色明度自动定位，极端浅色或深色不会再出现一半重复色块。
 - **当前颜色编辑**：HEX 输入框支持回车、失焦提交，`Esc` 还原；内容未改变时不会新增历史记录。
-- **HEX / RGB / HSL 格式卡片**：一键复制，复制成功后显示绿色对勾反馈，约 1.2 秒恢复。
+- **可自定义颜色格式卡片**：主页默认展示 HEX、RGB、HSL，可在设置页最多勾选 3 种常见格式，也支持新增、删除自定义格式标签；一键复制，复制成功后显示绿色对勾反馈，约 1.2 秒恢复。
 - **历史颜色**：最多保存 11 条，自动去重置顶，支持点击回选和清空。
 - **主题切换**：浅色、深色、跟随系统三种模式，界面背景和强调色会随当前颜色动态调整。
 - **多语言**：内置简体中文、繁體中文、English 三种语言，可在设置页下拉框切换；语言文本位于 exe 同目录 `Config\Language` 下的 JSON 文件中，可直接编辑。新增任意 `*.json`（包含 `"LanguageName"` 字段作为下拉显示名）后重新打开设置页或展开下拉框即可自动出现在语言选项中，缺失条目优先回退到对应内置文本，未知语言回退到内置简体中文。
@@ -47,8 +51,8 @@ Windows 10 / 11 x64 桌面屏幕取色工具，采用 WPF 编写，默认单文�
 
 | 文件 | 大小参考 | 运行要求 |
 | --- | --- | --- |
-| [`ColorPicker-1.0.0-win-x64.zip`](https://github.com/BlueCat-TY/ColorPicker/releases/download/v1.0.0/ColorPicker-1.0.0-win-x64.zip) | 约 0.28 MB | 需要已安装 .NET 10 Desktop Runtime x64 |
-| [`ColorPicker-1.0.0-win-x64-self-contained.zip`](https://github.com/BlueCat-TY/ColorPicker/releases/download/v1.0.0/ColorPicker-1.0.0-win-x64-self-contained.zip) | 约 66.62 MB | 自带 .NET 10 运行时，无需额外安装，解压即用 |
+| [`ColorPicker-1.0.1-win-x64.zip`](https://github.com/BlueCat-TY/ColorPicker/releases/download/v1.0.1/ColorPicker-1.0.1-win-x64.zip) | 约 0.31 MB | 需要已安装 .NET 10 Desktop Runtime x64 |
+| [`ColorPicker-1.0.1-win-x64-self-contained.zip`](https://github.com/BlueCat-TY/ColorPicker/releases/download/v1.0.1/ColorPicker-1.0.1-win-x64-self-contained.zip) | 约 66.83 MB | 自带 .NET 10 运行时，无需额外安装，解压即用 |
 
 使用步骤：
 
@@ -116,7 +120,7 @@ dotnet run --project src\ColorPicker.App\ColorPicker.App.csproj
 
 发布脚本默认会清理本机旧版快捷键与自启状态，并按全新状态生成压缩包；需要保留本机状态时加 `-KeepLocalState`。
 
-当前自动化测试基线：**79 通过、1 跳过、0 失败**（跳过项为既有 `LayoutTests` DPI 布局检查）。
+当前自动化测试基线：**103 通过、1 跳过、0 失败**（跳过项为既有 `LayoutTests` DPI 布局检查）。
 
 ## 工程结构
 

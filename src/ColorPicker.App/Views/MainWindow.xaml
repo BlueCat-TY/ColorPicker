@@ -156,15 +156,6 @@
                     </StackPanel>
                 </Grid>
 
-                <Border x:Name="SettingsHeaderDivider"
-                        Grid.Row="0"
-                        Height="1"
-                        Margin="0,0,0,4"
-                        VerticalAlignment="Bottom"
-                        Background="{DynamicResource SettingsDividerBrush}"
-                        Visibility="Collapsed"
-                        IsHitTestVisible="False" />
-
                 <Grid x:Name="MainView" Grid.Row="1">
                     <Grid.RowDefinitions>
                         <RowDefinition Height="96" />
@@ -343,16 +334,18 @@
                                         <ColumnDefinition Width="*" />
                                         <ColumnDefinition Width="32" />
                                     </Grid.ColumnDefinitions>
-                                    <TextBlock Text="HEX"
+                                    <TextBlock x:Name="FormatLabel0"
+                                               Text="HEX"
                                                Style="{StaticResource FormatLabelTextStyle}"
                                                VerticalAlignment="Center" />
                                     <TextBlock Grid.Column="1"
                                                Margin="8,0"
-                                               x:Name="HexValueText"
+                                               x:Name="FormatValue0"
                                                Text="#808080"
                                                Style="{StaticResource FormatValueTextStyle}"
                                                Typography.NumeralAlignment="Tabular" />
-                                    <controls:IconButton Grid.Column="2"
+                                    <controls:IconButton x:Name="FormatCopyButton0"
+                                                         Grid.Column="2"
                                                          Icon="{StaticResource IconCopy}"
                                                          Style="{StaticResource CopyIconButtonStyle}"
                                                          Tag="HEX"
@@ -368,16 +361,18 @@
                                         <ColumnDefinition Width="*" />
                                         <ColumnDefinition Width="32" />
                                     </Grid.ColumnDefinitions>
-                                    <TextBlock Text="RGB"
+                                    <TextBlock x:Name="FormatLabel1"
+                                               Text="RGB"
                                                Style="{StaticResource FormatLabelTextStyle}"
                                                VerticalAlignment="Center" />
                                     <TextBlock Grid.Column="1"
                                                Margin="8,0"
-                                               x:Name="RgbValueText"
+                                               x:Name="FormatValue1"
                                                Text="rgb(128, 128, 128)"
                                                Style="{StaticResource FormatValueTextStyle}"
                                                Typography.NumeralAlignment="Tabular" />
-                                    <controls:IconButton Grid.Column="2"
+                                    <controls:IconButton x:Name="FormatCopyButton1"
+                                                         Grid.Column="2"
                                                          Icon="{StaticResource IconCopy}"
                                                          Style="{StaticResource CopyIconButtonStyle}"
                                                          Tag="RGB"
@@ -393,16 +388,18 @@
                                         <ColumnDefinition Width="*" />
                                         <ColumnDefinition Width="32" />
                                     </Grid.ColumnDefinitions>
-                                    <TextBlock Text="HSL"
+                                    <TextBlock x:Name="FormatLabel2"
+                                               Text="HSL"
                                                Style="{StaticResource FormatLabelTextStyle}"
                                                VerticalAlignment="Center" />
                                     <TextBlock Grid.Column="1"
                                                Margin="8,0"
-                                               x:Name="HslValueText"
+                                               x:Name="FormatValue2"
                                                Text="hsl(0, 0%, 50%)"
                                                Style="{StaticResource FormatValueTextStyle}"
                                                Typography.NumeralAlignment="Tabular" />
-                                    <controls:IconButton Grid.Column="2"
+                                    <controls:IconButton x:Name="FormatCopyButton2"
+                                                         Grid.Column="2"
                                                          Icon="{StaticResource IconCopy}"
                                                          Style="{StaticResource CopyIconButtonStyle}"
                                                          Tag="HSL"

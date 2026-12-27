@@ -1,103 +1,46 @@
 <UserControl x:Class="ColorPicker.App.Views.SettingsView"
              xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
              xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:controls="clr-namespace:ColorPicker.App.Controls"
              xmlns:loc="clr-namespace:ColorPicker.App.Services"
              FontFamily="Segoe UI, Microsoft YaHei UI, Microsoft YaHei"
-             MinHeight="280"
+             MinHeight="0"
              MinWidth="0">
-    <Grid>
-        <Grid.RowDefinitions>
-            <RowDefinition Height="Auto" />
-            <RowDefinition Height="Auto" />
-            <RowDefinition Height="Auto" />
-            <RowDefinition Height="Auto" />
-            <RowDefinition Height="Auto" />
-            <RowDefinition Height="Auto" />
-            <RowDefinition Height="Auto" />
-            <RowDefinition Height="Auto" />
-        </Grid.RowDefinitions>
-
-        <Border Grid.Row="1"
-                MinHeight="46"
-                Padding="6,0"
-                BorderBrush="{DynamicResource SettingsDividerBrush}"
-                BorderThickness="0,0,0,1">
-            <Grid>
-                <Grid.ColumnDefinitions>
-                    <ColumnDefinition Width="*" />
-                    <ColumnDefinition Width="Auto" />
-                </Grid.ColumnDefinitions>
-                <StackPanel Orientation="Horizontal" VerticalAlignment="Center">
-                    <Path Style="{StaticResource SettingsMenuIconStyle}"
-                          Data="{StaticResource IconLanguages}" />
-                    <TextBlock Text="{loc:Loc LanguageLabel}"
-                               Style="{StaticResource SettingsLabelTextStyle}"
-                               VerticalAlignment="Center" />
-                </StackPanel>
-                <ComboBox x:Name="LanguageComboBox"
-                          Grid.Column="1"
-                          MinWidth="118"
-                          Style="{StaticResource LanguageComboBoxStyle}"
-                          ItemContainerStyle="{StaticResource LanguageComboBoxItemStyle}"
-                          VerticalAlignment="Center"
-                          DropDownOpened="LanguageComboBox_DropDownOpened"
-                          SelectionChanged="LanguageComboBox_SelectionChanged"
-                          AutomationProperties.Name="{loc:Loc LanguageLabel}" />
-            </Grid>
-        </Border>
-
-        <Border Grid.Row="0"
-                MinHeight="46"
-                Padding="6,0"
-                BorderBrush="{DynamicResource SettingsDividerBrush}"
-                BorderThickness="0,0,0,1">
-            <Grid>
-                <Grid.ColumnDefinitions>
-                    <ColumnDefinition Width="*" />
-                    <ColumnDefinition Width="Auto" />
-                </Grid.ColumnDefinitions>
-                <StackPanel Orientation="Horizontal" VerticalAlignment="Center">
-                    <Path Style="{StaticResource SettingsMenuIconStyle}"
-                          Data="{StaticResource IconPaintbrush}" />
-                    <TextBlock Text="{loc:Loc ThemeLabel}"
-                               Style="{StaticResource SettingsLabelTextStyle}"
-                               VerticalAlignment="Center" />
-                </StackPanel>
-                <Border x:Name="ThemeCapsule"
-                        Grid.Column="1"
-                        Padding="3"
-                        CornerRadius="18"
-                        Background="{DynamicResource SegmentGroupBackgroundBrush}"
-                        BorderBrush="{DynamicResource SegmentGroupBorderBrush}"
-                        BorderThickness="1"
-                        VerticalAlignment="Center">
-                    <Border Padding="1">
+    <StackPanel>
+        <Border Style="{StaticResource SettingsCardStyle}">
+            <StackPanel>
+                <Grid MinHeight="44" Margin="12,0,10,0">
+                    <Grid.ColumnDefinitions>
+                        <ColumnDefinition Width="*" />
+                        <ColumnDefinition Width="Auto" />
+                    </Grid.ColumnDefinitions>
+                    <StackPanel Orientation="Horizontal" VerticalAlignment="Center">
+                        <Path Style="{StaticResource SettingsMenuIconStyle}"
+                              Data="{StaticResource IconPaintbrush}" />
+                        <TextBlock Text="{loc:Loc ThemeLabel}"
+                                   Style="{StaticResource SettingsLabelTextStyle}"
+                                   VerticalAlignment="Center" />
+                    </StackPanel>
+                    <Border x:Name="ThemeCapsule"
+                            Grid.Column="1"
+                            CornerRadius="14"
+                            Background="{DynamicResource SegmentGroupBackgroundBrush}"
+                            BorderBrush="{DynamicResource SegmentGroupBorderBrush}"
+                            BorderThickness="1"
+                            VerticalAlignment="Center">
                         <Grid>
                             <Grid.ColumnDefinitions>
                                 <ColumnDefinition Width="Auto" />
                                 <ColumnDefinition Width="Auto" />
                                 <ColumnDefinition Width="Auto" />
                             </Grid.ColumnDefinitions>
-                            <Border x:Name="ThemeSelection"
-                                    Grid.Column="0"
-                                    Width="72"
-                                    Height="26"
-                                    HorizontalAlignment="Left"
-                                    CornerRadius="13"
-                                    Background="{DynamicResource SegmentSelectedFillBrush}"
-                                    BorderThickness="0"
-                                    Effect="{DynamicResource SegmentSelectedShadowEffect}"
-                                    IsHitTestVisible="False">
-                                <Border.RenderTransform>
-                                    <TranslateTransform x:Name="ThemeSelectionTranslate" X="0" />
-                                </Border.RenderTransform>
-                            </Border>
-                            <RadioButton x:Name="SystemThemeOption"
-                                         Grid.Column="0"
-                                         Tag="System"
-                                         GroupName="Theme"
-                                         Style="{StaticResource SegmentedRadioButtonStyle}"
-                                         Checked="ThemeOption_Checked">
+                            <controls:SegmentRadioButton x:Name="SystemThemeOption"
+                                                         Grid.Column="0"
+                                                         Tag="System"
+                                                         GroupName="Theme"
+                                                         CornerRadius="14,0,0,14"
+                                                         Style="{StaticResource SegmentedButtonStyle}"
+                                                         Checked="ThemeOption_Checked">
                                 <StackPanel Orientation="Horizontal" VerticalAlignment="Center">
                                     <Path Width="13" Height="13"
                                           Data="{StaticResource IconMonitor}"
@@ -110,13 +53,14 @@
                                           VerticalAlignment="Center" />
                                     <TextBlock Text="{loc:Loc FollowSystem}" Margin="4,0,0,0" VerticalAlignment="Center" />
                                 </StackPanel>
-                            </RadioButton>
-                            <RadioButton x:Name="LightThemeOption"
-                                         Grid.Column="1"
-                                         Tag="Light"
-                                         GroupName="Theme"
-                                         Style="{StaticResource SegmentedRadioButtonStyle}"
-                                         Checked="ThemeOption_Checked">
+                            </controls:SegmentRadioButton>
+                            <controls:SegmentRadioButton x:Name="LightThemeOption"
+                                                         Grid.Column="1"
+                                                         Tag="Light"
+                                                         GroupName="Theme"
+                                                         CornerRadius="0"
+                                                         Style="{StaticResource SegmentedButtonStyle}"
+                                                         Checked="ThemeOption_Checked">
                                 <StackPanel Orientation="Horizontal" VerticalAlignment="Center">
                                     <Path Width="13" Height="13"
                                           Data="{StaticResource IconSun}"
@@ -129,13 +73,14 @@
                                           VerticalAlignment="Center" />
                                     <TextBlock Text="{loc:Loc LightTheme}" Margin="4,0,0,0" VerticalAlignment="Center" />
                                 </StackPanel>
-                            </RadioButton>
-                            <RadioButton x:Name="DarkThemeOption"
-                                         Grid.Column="2"
-                                         Tag="Dark"
-                                         GroupName="Theme"
-                                         Style="{StaticResource SegmentedRadioButtonStyle}"
-                                         Checked="ThemeOption_Checked">
+                            </controls:SegmentRadioButton>
+                            <controls:SegmentRadioButton x:Name="DarkThemeOption"
+                                                         Grid.Column="2"
+                                                         Tag="Dark"
+                                                         GroupName="Theme"
+                                                         CornerRadius="0,14,14,0"
+                                                         Style="{StaticResource SegmentedButtonStyle}"
+                                                         Checked="ThemeOption_Checked">
                                 <StackPanel Orientation="Horizontal" VerticalAlignment="Center">
                                     <Path Width="13" Height="13"
                                           Data="{StaticResource IconMoon}"
@@ -148,220 +93,304 @@
                                           VerticalAlignment="Center" />
                                     <TextBlock Text="{loc:Loc DarkTheme}" Margin="4,0,0,0" VerticalAlignment="Center" />
                                 </StackPanel>
-                            </RadioButton>
+                            </controls:SegmentRadioButton>
+                            <Border Grid.Column="0"
+                                    Width="1"
+                                    HorizontalAlignment="Right"
+                                    Background="{DynamicResource SegmentDividerBrush}"
+                                    Panel.ZIndex="-1"
+                                    IsHitTestVisible="False" />
+                            <Border Grid.Column="1"
+                                    Width="1"
+                                    HorizontalAlignment="Right"
+                                    Background="{DynamicResource SegmentDividerBrush}"
+                                    Panel.ZIndex="-1"
+                                    IsHitTestVisible="False" />
                         </Grid>
                     </Border>
-                </Border>
-            </Grid>
-        </Border>
+                </Grid>
 
-        <Border Grid.Row="2"
-                MinHeight="46"
-                Padding="6,0"
-                BorderBrush="{DynamicResource SettingsDividerBrush}"
-                BorderThickness="0,0,0,1">
-            <Grid>
-                <Grid.ColumnDefinitions>
-                    <ColumnDefinition Width="*" />
-                    <ColumnDefinition Width="Auto" />
-                </Grid.ColumnDefinitions>
-                <StackPanel Orientation="Horizontal" VerticalAlignment="Center">
-                    <Path Style="{StaticResource SettingsMenuIconStyle}"
-                          Data="{StaticResource IconKeyboard}" />
-                    <TextBlock Text="{loc:Loc ShortcutLabel}"
-                               Style="{StaticResource SettingsLabelTextStyle}"
-                               VerticalAlignment="Center" />
-                </StackPanel>
-                <Button x:Name="ShortcutButton"
-                        Grid.Column="1"
-                        MinWidth="32"
-                        Height="28"
-                        Padding="11,0"
-                        Content="Ctrl + Shift + X"
-                        FontSize="12"
-                        FontWeight="Bold"
-                        Style="{StaticResource ActionButtonStyle}"
-                        VerticalAlignment="Center"
-                        Click="ShortcutButton_Click"
-                        ToolTip="{loc:Loc ClickToModifyShortcut}"
-                        AutomationProperties.Name="{loc:Loc ModifyShortcutName}" />
-            </Grid>
-        </Border>
+                <Border Style="{StaticResource SettingsCardDividerStyle}" />
 
-        <Border Grid.Row="3"
-                MinHeight="46"
-                Padding="6,0"
-                BorderBrush="{DynamicResource SettingsDividerBrush}"
-                BorderThickness="0,0,0,1">
-            <Grid>
-                <Grid.ColumnDefinitions>
-                    <ColumnDefinition Width="*" />
-                    <ColumnDefinition Width="Auto" />
-                </Grid.ColumnDefinitions>
-                <StackPanel Orientation="Horizontal" VerticalAlignment="Center">
-                    <Path Style="{StaticResource SettingsMenuIconStyle}"
-                          Data="{StaticResource IconRotateCcwClock}" />
-                    <TextBlock Text="{loc:Loc HistoryColors}"
-                               Style="{StaticResource SettingsLabelTextStyle}"
-                               VerticalAlignment="Center" />
-                    <TextBlock x:Name="HistoryCountText"
-                               Text="· 11条"
-                               Margin="5,0,0,0"
-                               Style="{StaticResource SettingsDetailTextStyle}"
-                               VerticalAlignment="Center" />
-                </StackPanel>
-                <Button Grid.Column="1"
-                        Content="{loc:Loc Clear}"
-                        Style="{StaticResource ActionButtonStyle}"
-                        VerticalAlignment="Center"
-                        Click="ClearHistoryButton_Click" />
-            </Grid>
-        </Border>
-
-        <Border Grid.Row="4"
-                MinHeight="46"
-                Padding="6,0"
-                BorderBrush="{DynamicResource SettingsDividerBrush}"
-                BorderThickness="0,0,0,1">
-            <Grid>
-                <Grid.ColumnDefinitions>
-                    <ColumnDefinition Width="*" />
-                    <ColumnDefinition Width="Auto" />
-                </Grid.ColumnDefinitions>
-                <StackPanel Orientation="Horizontal" VerticalAlignment="Center">
-                    <Path Style="{StaticResource SettingsMenuIconStyle}"
-                          Data="{StaticResource IconMonitorCheck}" />
-                    <TextBlock Text="{loc:Loc StartupLabel}"
-                               Style="{StaticResource SettingsLabelTextStyle}"
-                               VerticalAlignment="Center" />
-                </StackPanel>
-                <CheckBox x:Name="StartupToggle"
-                          Grid.Column="1"
-                          Style="{StaticResource ToggleSwitchStyle}"
-                          VerticalAlignment="Center"
-                          Checked="StartupToggle_Changed"
-                          Unchecked="StartupToggle_Changed"
-                          AutomationProperties.Name="{loc:Loc StartupLabel}" />
-            </Grid>
-        </Border>
-
-        <Border Grid.Row="5"
-                MinHeight="46"
-                Padding="6,8"
-                BorderBrush="{DynamicResource SettingsDividerBrush}"
-                BorderThickness="0,0,0,1">
-            <Grid>
-                <Grid.ColumnDefinitions>
-                    <ColumnDefinition Width="*" />
-                    <ColumnDefinition Width="Auto" />
-                </Grid.ColumnDefinitions>
-                <StackPanel VerticalAlignment="Center">
-                    <StackPanel Orientation="Horizontal">
+                <Grid MinHeight="44" Margin="12,0,10,0">
+                    <Grid.ColumnDefinitions>
+                        <ColumnDefinition Width="*" />
+                        <ColumnDefinition Width="Auto" />
+                    </Grid.ColumnDefinitions>
+                    <StackPanel Orientation="Horizontal" VerticalAlignment="Center">
                         <Path Style="{StaticResource SettingsMenuIconStyle}"
-                              Data="{StaticResource IconAppWindowMacMinus}" />
-                        <TextBlock Text="{loc:Loc TrayLabel}"
+                              Data="{StaticResource IconLanguages}" />
+                        <TextBlock Text="{loc:Loc LanguageLabel}"
                                    Style="{StaticResource SettingsLabelTextStyle}"
                                    VerticalAlignment="Center" />
                     </StackPanel>
-                    <TextBlock Text="{loc:Loc TraySilentHint}"
-                               Margin="23,2,10,0"
-                               Style="{StaticResource SettingsDetailTextStyle}"
-                               TextWrapping="Wrap" />
-                </StackPanel>
-                <CheckBox x:Name="TrayToggle"
-                          Grid.Column="1"
-                          Style="{StaticResource ToggleSwitchStyle}"
-                          VerticalAlignment="Center"
-                          Checked="TrayToggle_Changed"
-                          Unchecked="TrayToggle_Changed"
-                          AutomationProperties.Name="{loc:Loc TrayLabel}" />
-            </Grid>
-        </Border>
+                    <ComboBox x:Name="LanguageComboBox"
+                              Grid.Column="1"
+                              MinWidth="118"
+                              Style="{StaticResource LanguageComboBoxStyle}"
+                              ItemContainerStyle="{StaticResource LanguageComboBoxItemStyle}"
+                              VerticalAlignment="Center"
+                              DropDownOpened="LanguageComboBox_DropDownOpened"
+                              SelectionChanged="LanguageComboBox_SelectionChanged"
+                              AutomationProperties.Name="{loc:Loc LanguageLabel}" />
+                </Grid>
 
-        <Border Grid.Row="6"
-                MinHeight="68"
-                Padding="6,12,6,12"
-                BorderBrush="{DynamicResource SettingsDividerBrush}"
-                BorderThickness="0,0,0,1">
-            <StackPanel VerticalAlignment="Center">
-                <StackPanel Orientation="Horizontal">
-                    <Path Style="{StaticResource SettingsMenuIconStyle}"
-                          Data="{StaticResource IconBadgeExclamationPoint}" />
-                    <TextBlock Text="{loc:Loc About}"
-                               Style="{StaticResource SettingsLabelTextStyle}"
-                               VerticalAlignment="Center" />
-                </StackPanel>
-                <StackPanel Orientation="Horizontal" Margin="23,0,0,0">
-                    <TextBlock Text="{loc:Loc AppTitle}"
-                               Style="{StaticResource SettingsDetailTextStyle}" />
-                    <TextBlock x:Name="VersionText"
-                               Text="版本 1.0.0"
-                               Margin="5,4,0,0"
-                               Style="{StaticResource SettingsDetailTextStyle}" />
-                </StackPanel>
+                <Border Style="{StaticResource SettingsCardDividerStyle}" />
+
+                <Grid MinHeight="44" Margin="12,0,10,0">
+                    <Grid.ColumnDefinitions>
+                        <ColumnDefinition Width="*" />
+                        <ColumnDefinition Width="Auto" />
+                    </Grid.ColumnDefinitions>
+                    <StackPanel Orientation="Horizontal" VerticalAlignment="Center">
+                        <Path Style="{StaticResource SettingsMenuIconStyle}"
+                              Data="{StaticResource IconKeyboard}" />
+                        <TextBlock Text="{loc:Loc ShortcutLabel}"
+                                   Style="{StaticResource SettingsLabelTextStyle}"
+                                   VerticalAlignment="Center" />
+                    </StackPanel>
+                    <Button x:Name="ShortcutButton"
+                            Grid.Column="1"
+                            MinWidth="32"
+                            Height="28"
+                            Padding="11,0"
+                            Content="Ctrl + Shift + X"
+                            FontSize="12"
+                            FontWeight="Bold"
+                            Style="{StaticResource ActionButtonStyle}"
+                            VerticalAlignment="Center"
+                            Click="ShortcutButton_Click"
+                            ToolTip="{loc:Loc ClickToModifyShortcut}"
+                            AutomationProperties.Name="{loc:Loc ModifyShortcutName}" />
+                </Grid>
+
+                <Border Style="{StaticResource SettingsCardDividerStyle}" />
+
+                <Grid MinHeight="44" Margin="12,0,10,0">
+                    <Grid.ColumnDefinitions>
+                        <ColumnDefinition Width="*" />
+                        <ColumnDefinition Width="Auto" />
+                    </Grid.ColumnDefinitions>
+                    <StackPanel Orientation="Horizontal" VerticalAlignment="Center">
+                        <Path Style="{StaticResource SettingsMenuIconStyle}"
+                              Data="{StaticResource IconMonitorCheck}" />
+                        <TextBlock Text="{loc:Loc StartupLabel}"
+                                   Style="{StaticResource SettingsLabelTextStyle}"
+                                   VerticalAlignment="Center" />
+                    </StackPanel>
+                    <CheckBox x:Name="StartupToggle"
+                              Grid.Column="1"
+                              Style="{StaticResource ToggleSwitchStyle}"
+                              VerticalAlignment="Center"
+                              Checked="StartupToggle_Changed"
+                              Unchecked="StartupToggle_Changed"
+                              AutomationProperties.Name="{loc:Loc StartupLabel}" />
+                </Grid>
+
+                <Border Style="{StaticResource SettingsCardDividerStyle}" />
+
+                <Grid MinHeight="56" Margin="12,6,10,6">
+                    <Grid.ColumnDefinitions>
+                        <ColumnDefinition Width="*" />
+                        <ColumnDefinition Width="Auto" />
+                    </Grid.ColumnDefinitions>
+                    <StackPanel VerticalAlignment="Center">
+                        <StackPanel Orientation="Horizontal">
+                            <Path Style="{StaticResource SettingsMenuIconStyle}"
+                                  Data="{StaticResource IconAppWindowMacMinus}" />
+                            <TextBlock Text="{loc:Loc TrayLabel}"
+                                       Style="{StaticResource SettingsLabelTextStyle}"
+                                       VerticalAlignment="Center" />
+                        </StackPanel>
+                        <TextBlock Text="{loc:Loc TraySilentHint}"
+                                   Margin="23,2,10,0"
+                                   Style="{StaticResource SettingsDetailTextStyle}"
+                                   TextWrapping="Wrap" />
+                    </StackPanel>
+                    <CheckBox x:Name="TrayToggle"
+                              Grid.Column="1"
+                              Style="{StaticResource ToggleSwitchStyle}"
+                              VerticalAlignment="Center"
+                              Checked="TrayToggle_Changed"
+                              Unchecked="TrayToggle_Changed"
+                              AutomationProperties.Name="{loc:Loc TrayLabel}" />
+                </Grid>
             </StackPanel>
         </Border>
 
-        <Border Grid.Row="7"
-                MinHeight="0"
-                Padding="6,10,6,0">
-            <StackPanel VerticalAlignment="Center">
-                <StackPanel Orientation="Horizontal">
-                    <Path Style="{StaticResource SettingsMenuIconStyle}"
-                          Data="{StaticResource IconShare2}" />
-                    <TextBlock Text="{loc:Loc Links}"
-                               Style="{StaticResource SettingsLabelTextStyle}"
-                               VerticalAlignment="Center" />
-                </StackPanel>
-                <WrapPanel Orientation="Horizontal" Margin="23,6,0,0">
-                    <Button x:Name="FontLicenseButton"
-                            Margin="0,0,16,0"
-                            Style="{StaticResource LinkButtonStyle}"
-                            Click="FontLicenseButton_Click"
-                            ToolTip="{loc:Loc FontLicenseTooltip}">
-                        <StackPanel Orientation="Horizontal" VerticalAlignment="Center">
-                            <Path Width="14"
-                                  Height="14"
-                                  Data="{StaticResource IconBookType}"
-                                  Stroke="{Binding Foreground, RelativeSource={RelativeSource AncestorType=Button}}"
-                                  StrokeThickness="1.5"
-                                  StrokeStartLineCap="Round"
-                                  StrokeEndLineCap="Round"
-                                  StrokeLineJoin="Round"
-                                  Stretch="Uniform"
-                                  Margin="0,0,5,0"
-                                  VerticalAlignment="Center" />
-                            <TextBlock Text="{loc:Loc FontLicense}"
-                                       FontWeight="SemiBold"
-                                       TextDecorations="Underline"
-                                       VerticalAlignment="Center" />
-                        </StackPanel>
-                    </Button>
-                    <Button x:Name="LucideLicenseButton"
-                            Margin="0,0,16,0"
-                            Style="{StaticResource LinkButtonStyle}"
-                            Click="LucideLicenseButton_Click"
-                            ToolTip="{loc:Loc IconLicenseTooltip}">
-                        <StackPanel Orientation="Horizontal" VerticalAlignment="Center">
-                            <Path Width="14"
-                                  Height="14"
-                                  Data="{StaticResource IconBookType}"
-                                  Stroke="{Binding Foreground, RelativeSource={RelativeSource AncestorType=Button}}"
-                                  StrokeThickness="1.5"
-                                  StrokeStartLineCap="Round"
-                                  StrokeEndLineCap="Round"
-                                  StrokeLineJoin="Round"
-                                  Stretch="Uniform"
-                                  Margin="0,0,5,0"
-                                  VerticalAlignment="Center" />
-                            <TextBlock Text="{loc:Loc IconLicense}"
-                                       FontWeight="SemiBold"
-                                       TextDecorations="Underline"
-                                       VerticalAlignment="Center" />
-                        </StackPanel>
-                    </Button>
-                </WrapPanel>
+        <Border Style="{StaticResource SettingsCardStyle}" Margin="0,10,0,0">
+            <StackPanel>
+                <Grid x:Name="HomeFormatsHeader" Margin="12,8,10,6">
+                    <Grid.RowDefinitions>
+                        <RowDefinition Height="Auto" />
+                    </Grid.RowDefinitions>
+                    <Grid.ColumnDefinitions>
+                        <ColumnDefinition Width="*" />
+                        <ColumnDefinition Width="Auto" />
+                    </Grid.ColumnDefinitions>
+                    <StackPanel Grid.Row="0"
+                                Grid.Column="0"
+                                Orientation="Horizontal"
+                                VerticalAlignment="Center">
+                        <Path Style="{StaticResource SettingsMenuIconStyle}"
+                              Data="{StaticResource IconTag}" />
+                        <TextBlock x:Name="HomeFormatsTitle"
+                                   Text="{loc:Loc HomeFormatsLabel}"
+                                   Style="{StaticResource SettingsLabelTextStyle}"
+                                   VerticalAlignment="Center" />
+                        <TextBlock x:Name="HomeFormatsCountText"
+                                   Margin="6,0,0,0"
+                                   Style="{StaticResource SettingsDetailTextStyle}"
+                                   VerticalAlignment="Center" />
+                    </StackPanel>
+                    <StackPanel Grid.Row="0"
+                                Grid.Column="1"
+                                Orientation="Horizontal"
+                                VerticalAlignment="Center">
+                        <controls:IconButton x:Name="SaveFormatsButton"
+                                             Icon="{StaticResource IconSave}"
+                                             Style="{StaticResource FormatActionButtonStyle}"
+                                             Click="SaveFormatsButton_Click"
+                                             ToolTip="{loc:Loc SaveHomeFormatsTooltip}"
+                                             AutomationProperties.Name="{loc:Loc SaveHomeFormatsTooltip}" />
+                        <controls:IconButton x:Name="ResetFormatsButton"
+                                             Margin="4,0,0,0"
+                                             Icon="{StaticResource IconRefreshCw}"
+                                             Style="{StaticResource FormatActionButtonStyle}"
+                                             Click="ResetFormatsButton_Click"
+                                             ToolTip="{loc:Loc ResetHomeFormatsTooltip}"
+                                             AutomationProperties.Name="{loc:Loc ResetHomeFormatsTooltip}" />
+                    </StackPanel>
+                </Grid>
+
+                <WrapPanel x:Name="FormatChipsPanel"
+                           Margin="35,0,6,0"
+                           Orientation="Horizontal" />
+
+                <TextBlock x:Name="FormatValidationText"
+                           Margin="35,0,12,2"
+                           Foreground="{DynamicResource DangerBrush}"
+                           FontSize="10.5"
+                           TextWrapping="Wrap"
+                           Visibility="Collapsed" />
+
+                <TextBlock x:Name="FormatHintText"
+                           Margin="35,0,12,8"
+                           Style="{StaticResource SettingsDetailTextStyle}"
+                           TextWrapping="Wrap">
+                    <Run Text="{loc:Loc HomeFormatsHint}" /><Run Text="{loc:Loc HomeFormatsHintSave}"
+                                                                  FontWeight="Bold"
+                                                                  Foreground="{DynamicResource SettingsEmphasisBrush}" />
+                </TextBlock>
+
+                <Border Style="{StaticResource SettingsCardDividerStyle}" />
+
+                <Grid MinHeight="44" Margin="12,0,10,0">
+                    <Grid.ColumnDefinitions>
+                        <ColumnDefinition Width="*" />
+                        <ColumnDefinition Width="Auto" />
+                    </Grid.ColumnDefinitions>
+                    <StackPanel Orientation="Horizontal" VerticalAlignment="Center">
+                        <Path Style="{StaticResource SettingsMenuIconStyle}"
+                              Data="{StaticResource IconRotateCcwClock}" />
+                        <TextBlock Text="{loc:Loc HistoryColors}"
+                                   Style="{StaticResource SettingsLabelTextStyle}"
+                                   VerticalAlignment="Center" />
+                        <TextBlock x:Name="HistoryCountText"
+                                   Text="· 11条"
+                                   Margin="5,0,0,0"
+                                   Style="{StaticResource SettingsDetailTextStyle}"
+                                   VerticalAlignment="Center" />
+                    </StackPanel>
+                    <Button Grid.Column="1"
+                            Content="{loc:Loc Clear}"
+                            Style="{StaticResource ActionButtonStyle}"
+                            VerticalAlignment="Center"
+                            Click="ClearHistoryButton_Click" />
+                </Grid>
             </StackPanel>
         </Border>
-    </Grid>
+
+        <Border Style="{StaticResource SettingsCardStyle}" Margin="0,10,0,0">
+            <StackPanel>
+                <StackPanel Margin="12,10,10,10">
+                    <StackPanel Orientation="Horizontal">
+                        <Path Style="{StaticResource SettingsMenuIconStyle}"
+                              Data="{StaticResource IconBadgeExclamationPoint}" />
+                        <TextBlock Text="{loc:Loc About}"
+                                   Style="{StaticResource SettingsLabelTextStyle}"
+                                   VerticalAlignment="Center" />
+                    </StackPanel>
+                    <StackPanel Orientation="Horizontal" Margin="23,0,0,0">
+                        <TextBlock Text="{loc:Loc AppTitle}"
+                                   Style="{StaticResource SettingsDetailTextStyle}" />
+                        <TextBlock x:Name="VersionText"
+                                   Text="版本 1.0.1"
+                                   Margin="5,4,0,0"
+                                   Style="{StaticResource SettingsDetailTextStyle}" />
+                    </StackPanel>
+                </StackPanel>
+
+                <Border Style="{StaticResource SettingsCardDividerStyle}" />
+
+                <StackPanel Margin="12,10,10,10">
+                    <StackPanel Orientation="Horizontal">
+                        <Path Style="{StaticResource SettingsMenuIconStyle}"
+                              Data="{StaticResource IconShare2}" />
+                        <TextBlock Text="{loc:Loc Links}"
+                                   Style="{StaticResource SettingsLabelTextStyle}"
+                                   VerticalAlignment="Center" />
+                    </StackPanel>
+                    <WrapPanel Orientation="Horizontal" Margin="23,6,0,0">
+                        <Button x:Name="FontLicenseButton"
+                                Margin="0,0,16,0"
+                                Style="{StaticResource LinkButtonStyle}"
+                                Click="FontLicenseButton_Click"
+                                ToolTip="{loc:Loc FontLicenseTooltip}">
+                            <StackPanel Orientation="Horizontal" VerticalAlignment="Center">
+                                <Path Width="14"
+                                      Height="14"
+                                      Data="{StaticResource IconBookType}"
+                                      Stroke="{Binding Foreground, RelativeSource={RelativeSource AncestorType=Button}}"
+                                      StrokeThickness="1.5"
+                                      StrokeStartLineCap="Round"
+                                      StrokeEndLineCap="Round"
+                                      StrokeLineJoin="Round"
+                                      Stretch="Uniform"
+                                      Margin="0,0,5,0"
+                                      VerticalAlignment="Center" />
+                                <TextBlock Text="{loc:Loc FontLicense}"
+                                           FontWeight="SemiBold"
+                                           TextDecorations="Underline"
+                                           VerticalAlignment="Center" />
+                            </StackPanel>
+                        </Button>
+                        <Button x:Name="LucideLicenseButton"
+                                Margin="0,0,16,0"
+                                Style="{StaticResource LinkButtonStyle}"
+                                Click="LucideLicenseButton_Click"
+                                ToolTip="{loc:Loc IconLicenseTooltip}">
+                            <StackPanel Orientation="Horizontal" VerticalAlignment="Center">
+                                <Path Width="14"
+                                      Height="14"
+                                      Data="{StaticResource IconGem}"
+                                      Stroke="{Binding Foreground, RelativeSource={RelativeSource AncestorType=Button}}"
+                                      StrokeThickness="1.5"
+                                      StrokeStartLineCap="Round"
+                                      StrokeEndLineCap="Round"
+                                      StrokeLineJoin="Round"
+                                      Stretch="Uniform"
+                                      Margin="0,0,5,0"
+                                      VerticalAlignment="Center" />
+                                <TextBlock Text="{loc:Loc IconLicense}"
+                                           FontWeight="SemiBold"
+                                           TextDecorations="Underline"
+                                           VerticalAlignment="Center" />
+                            </StackPanel>
+                        </Button>
+                    </WrapPanel>
+                </StackPanel>
+            </StackPanel>
+        </Border>
+    </StackPanel>
 </UserControl>
