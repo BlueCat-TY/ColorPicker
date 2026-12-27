@@ -99,10 +99,10 @@ Windows 10 / 11 x64 桌面屏幕取色工具，采用 WPF 编写，默认单文�
 
 在 GitHub 仓库的 [**Releases**](https://github.com/BlueCat-TY/ColorPicker/releases/latest) 页面选择需要的版本，或直接点击下方链接下载：
 
-| 文件 | 大小参考 | 运行要求 |
-| --- | --- | --- |
-| [`ColorPicker-1.0.1-win-x64.zip`](https://github.com/BlueCat-TY/ColorPicker/releases/download/v1.0.1/ColorPicker-1.0.1-win-x64.zip) | 约 0.31 MB | 需要已安装 .NET 10 Desktop Runtime x64 |
-| [`ColorPicker-1.0.1-win-x64-self-contained.zip`](https://github.com/BlueCat-TY/ColorPicker/releases/download/v1.0.1/ColorPicker-1.0.1-win-x64-self-contained.zip) | 约 66.83 MB | 自带 .NET 10 运行时，无需额外安装，解压即用 |
+| 文件 | 大小参考 | 运行要求 | 对应源码 |
+| --- | --- | --- | --- |
+| [`ColorPicker-1.0.1-win-x64.zip`](https://github.com/BlueCat-TY/ColorPicker/releases/download/v1.0.1/ColorPicker-1.0.1-win-x64.zip) | 约 0.31 MB | 需要已安装 .NET 10 Desktop Runtime x64 | [v1.0.1 源码](https://github.com/BlueCat-TY/ColorPicker/tree/v1.0.1) |
+| [`ColorPicker-1.0.1-win-x64-self-contained.zip`](https://github.com/BlueCat-TY/ColorPicker/releases/download/v1.0.1/ColorPicker-1.0.1-win-x64-self-contained.zip) | 约 66.83 MB | 自带 .NET 10 运行时，无需额外安装，解压即用 | [v1.0.1 源码](https://github.com/BlueCat-TY/ColorPicker/tree/v1.0.1) |
 
 使用步骤：
 
@@ -203,3 +203,7 @@ outputs/                      使用说明、交接文档、阶段验收记录
 - **Lucide**：界面图标，许可全文已内嵌在程序中
 
 应用图标由 `scripts/New-AppIcon.ps1` 生成：正圆扁平化调色盘，使用红、橙、蓝、绿、紫 5 个颜料点，无画笔、无渐变和阴影。
+
+## 许可证
+
+本项目采用 [GNU General Public License v3.0（GPL-3.0）](LICENSE) 开源。
