@@ -15,21 +15,71 @@ Windows 10 / 11 x64 桌面屏幕取色工具，采用 WPF 编写，默认单文�
 
 ## 界面预览
 
-| 主界面 · 浅色 | 主界面 · 深色 | 设置页 · 浅色 | 设置页 · 深色 |
-| --- | --- | --- | --- |
-| <img src="docs/screenshots/main-light.png" width="190" alt="主界面 · 浅色"> | <img src="docs/screenshots/main-dark.png" width="190" alt="主界面 · 深色"> | <img src="docs/screenshots/settings-light.png" width="190" alt="设置页 · 浅色"> | <img src="docs/screenshots/settings-dark.png" width="190" alt="设置页 · 深色"> |
+<table align="center" width="100%">
+  <tr>
+    <th width="50%"><div align="center">主界面 · 浅色</div></th>
+    <th width="50%"><div align="center">主界面 · 深色</div></th>
+  </tr>
+  <tr>
+    <td width="50%" align="center"><img src="docs/screenshots/main-light.png" width="190" alt="主界面 · 浅色"></td>
+    <td width="50%" align="center"><img src="docs/screenshots/main-dark.png" width="190" alt="主界面 · 深色"></td>
+  </tr>
+</table>
 
-| 主页展示颜色格式 · 设置 | 主页展示颜色格式 · 主界面 | | |
-| --- | --- | --- | --- |
-| <img src="docs/screenshots/settings-home-formats.png" width="190" alt="自定义主页展示颜色格式 · 设置"> | <img src="docs/screenshots/main-home-formats.png" width="190" alt="自定义主页展示颜色格式 · 主界面"> | | |
+<table align="center" width="100%">
+  <tr>
+    <th width="50%"><div align="center">设置页 · 浅色</div></th>
+    <th width="50%"><div align="center">设置页 · 深色</div></th>
+  </tr>
+  <tr>
+    <td width="50%" align="center"><img src="docs/screenshots/settings-light.png" width="190" alt="设置页 · 浅色"></td>
+    <td width="50%" align="center"><img src="docs/screenshots/settings-dark.png" width="190" alt="设置页 · 深色"></td>
+  </tr>
+</table>
 
-| 设置页 · 繁體中文 | 设置页 · English | 取色预览 · 1× | 取色预览 · 2.5× |
-| --- | --- | --- | --- |
-| <img src="docs/screenshots/settings-zh-TW.png" width="190" alt="设置页 · 繁體中文"> | <img src="docs/screenshots/settings-en.png" width="190" alt="设置页 · English"> | <img src="docs/screenshots/capture-1x.png" width="190" alt="取色预览 · 1×"> | <img src="docs/screenshots/capture-2.5x.png" width="190" alt="取色预览 · 2.5×"> |
+<table align="center" width="100%">
+  <tr>
+    <th width="50%"><div align="center">设置页 · 繁體中文</div></th>
+    <th width="50%"><div align="center">设置页 · English</div></th>
+  </tr>
+  <tr>
+    <td width="50%" align="center"><img src="docs/screenshots/settings-zh-TW.png" width="190" alt="设置页 · 繁體中文"></td>
+    <td width="50%" align="center"><img src="docs/screenshots/settings-en.png" width="190" alt="设置页 · English"></td>
+  </tr>
+</table>
 
-| 窗口置顶 | 基准色：小三角指向的是吸管吸取的颜色，方便回归到初始颜色 | | |
-| --- | --- | --- | --- |
-| <img src="docs/screenshots/window-pinned.png" width="190" alt="窗口置顶"> | <img src="docs/screenshots/shade-base-marker.png" width="190" alt="小三角基准色"> | | |
+<table align="center" width="100%">
+  <tr>
+    <th width="50%"><div align="center">主页展示颜色格式 · 设置</div></th>
+    <th width="50%"><div align="center">主页展示颜色格式 · 主界面</div></th>
+  </tr>
+  <tr>
+    <td width="50%" align="center"><img src="docs/screenshots/settings-home-formats.png" width="190" alt="自定义主页展示颜色格式 · 设置"></td>
+    <td width="50%" align="center"><img src="docs/screenshots/main-home-formats.png" width="190" alt="自定义主页展示颜色格式 · 主界面"></td>
+  </tr>
+</table>
+
+<table align="center" width="100%">
+  <tr>
+    <th width="50%"><div align="center">取色预览 · 1×</div></th>
+    <th width="50%"><div align="center">取色预览 · 2.5×</div></th>
+  </tr>
+  <tr>
+    <td width="50%" align="center"><img src="docs/screenshots/capture-1x.png" width="190" alt="取色预览 · 1×"></td>
+    <td width="50%" align="center"><img src="docs/screenshots/capture-2.5x.png" width="190" alt="取色预览 · 2.5×"></td>
+  </tr>
+</table>
+
+<table align="center" width="100%">
+  <tr>
+    <th width="50%"><div align="center">窗口置顶</div></th>
+    <th width="50%"><div align="center">基准色：小三角代表吸取的初始颜色</div></th>
+  </tr>
+  <tr>
+    <td width="50%" align="center"><img src="docs/screenshots/window-pinned.png" width="190" alt="窗口置顶"></td>
+    <td width="50%" align="center"><img src="docs/screenshots/shade-base-marker.png" width="190" alt="小三角基准色"></td>
+  </tr>
+</table>
 
 ## 功能特性
 
