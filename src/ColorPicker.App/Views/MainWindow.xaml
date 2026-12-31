@@ -2,7 +2,6 @@
         xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
         xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
         xmlns:controls="clr-namespace:ColorPicker.App.Controls"
-        xmlns:views="clr-namespace:ColorPicker.App.Views"
         xmlns:loc="clr-namespace:ColorPicker.App.Services"
         xmlns:shell="clr-namespace:System.Windows.Shell;assembly=PresentationFramework"
         Title="{loc:Loc AppTitle}"
@@ -31,7 +30,7 @@
                             UseAeroCaptionButtons="False" />
     </shell:WindowChrome.WindowChrome>
 
-    <Grid Background="Transparent">
+    <Grid Background="{x:Null}">
         <Border x:Name="WindowCard"
                 Margin="12"
                 Padding="14"
@@ -41,7 +40,7 @@
                 BorderThickness="1"
                 Effect="{DynamicResource WindowShadowEffect}"
                 RenderOptions.ClearTypeHint="Enabled">
-            <Grid>
+            <Grid x:Name="LayoutGrid">
                 <Grid.RowDefinitions>
                     <RowDefinition Height="Auto" />
                     <RowDefinition Height="Auto" />
@@ -442,12 +441,6 @@
                     </Grid>
                 </Grid>
 
-                <Border x:Name="SettingsSurface"
-                        Grid.Row="1"
-                        Background="{DynamicResource SettingsBackgroundBrush}"
-                        Visibility="Collapsed">
-                    <views:SettingsView x:Name="SettingsPanel" />
-                </Border>
             </Grid>
         </Border>
     </Grid>

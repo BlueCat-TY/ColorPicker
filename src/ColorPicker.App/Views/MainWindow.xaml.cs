@@ -14,9 +14,12 @@ namespace ColorPicker.App;
 
 public partial class MainWindow : Window
 {
+    private const int GwlStyle = -16;
+    private const int WsMinimizeBox = 0x00020000;
+
     private readonly ColorState _colorState = new();
     private string _colorInputBeforeEdit = "#808080";
-    private bool _showingSettings;
+    private SettingsWindow? _settingsWindow;
     private bool _isCapturing;
     private bool _isExiting;
     private TrayIconService? _trayIcon;
@@ -36,7 +39,6 @@ public partial class MainWindow : Window
         _globalHotkey.Pressed += OnGlobalHotkeyPressed;
         ShortcutService.Changed += OnShortcutChanged;
         SettingsStore.HomeColorFormatsChanged += OnHomeColorFormatsChanged;
-        SettingsPanel.ClearHistoryRequested += OnClearHistoryRequested;
         PreviewMouseLeftButtonDown += Window_PreviewMouseLeftButtonDown;
         ShadeRail.SelectionChanged += OnShadeSelectionChanged;
         HistoryStrip.ColorSelected += OnHistoryColorSelected;
@@ -52,7 +54,19 @@ public partial class MainWindow : Window
     {
         base.OnSourceInitialized(e);
         _windowHandle = new WindowInteropHelper(this).Handle;
+        EnableTaskbarMinimize();
         ApplyGlobalShortcut();
+    }
+
+    private void EnableTaskbarMinimize()
+    {
+        if (_windowHandle == IntPtr.Zero)
+        {
+            return;
+        }
+
+        var style = GetWindowLongPtr(_windowHandle, GwlStyle).ToInt64();
+        SetWindowLongPtr(_windowHandle, GwlStyle, new IntPtr(style | WsMinimizeBox));
     }
 
     private bool MinimizeToTrayEnabled => SettingsStore.Current.MinimizeToTray;
@@ -63,8 +77,6 @@ public partial class MainWindow : Window
         {
             return;
         }
-
-        SettingsPanel.ClearCustomFormatInputFocusIfOutside(e.OriginalSource as DependencyObject);
 
         if (!IsWithinColorInput(e.OriginalSource as DependencyObject))
         {
@@ -139,8 +151,8 @@ public partial class MainWindow : Window
         _globalHotkey.Pressed -= OnGlobalHotkeyPressed;
         ShortcutService.Changed -= OnShortcutChanged;
         SettingsStore.HomeColorFormatsChanged -= OnHomeColorFormatsChanged;
+        CloseSettingsWindow(restoreMain: false);
         _globalHotkey.Dispose();
-        SettingsPanel.ClearHistoryRequested -= OnClearHistoryRequested;
         _trayIcon?.Dispose();
         _trayIcon = null;
     }
@@ -192,7 +204,7 @@ public partial class MainWindow : Window
             _trayIcon.IsVisible = false;
         }
 
-        ShowSettings(false);
+        CloseSettingsWindow(restoreMain: false);
         ShowInTaskbar = true;
         Show();
         WindowState = WindowState.Normal;
@@ -201,7 +213,11 @@ public partial class MainWindow : Window
 
     internal void ShowFromExternalRequest()
     {
-        if (!IsVisible)
+        if (_settingsWindow is not null)
+        {
+            CloseSettingsWindow(restoreMain: true);
+        }
+        else if (!IsVisible)
         {
             RestoreFromTray();
         }
@@ -225,6 +241,12 @@ public partial class MainWindow : Window
     [DllImport("user32.dll")]
     [return: MarshalAs(UnmanagedType.Bool)]
     private static extern bool SetForegroundWindow(IntPtr hWnd);
+
+    [DllImport("user32.dll", EntryPoint = "GetWindowLongPtrW")]
+    private static extern IntPtr GetWindowLongPtr(IntPtr hWnd, int nIndex);
+
+    [DllImport("user32.dll", EntryPoint = "SetWindowLongPtrW")]
+    private static extern IntPtr SetWindowLongPtr(IntPtr hWnd, int nIndex, IntPtr dwNewLong);
 
     private void EnsureTrayIcon()
     {
@@ -250,6 +272,7 @@ public partial class MainWindow : Window
             _trayIcon.IsVisible = false;
         }
 
+        CloseSettingsWindow(restoreMain: false);
         Close();
         Application.Current.Shutdown();
     }
@@ -257,7 +280,6 @@ public partial class MainWindow : Window
     private void OnThemeChanged(object? sender, EventArgs e)
     {
         UpdateThemeUi();
-        ApplyCardBackground();
     }
 
     private void OnLanguageChanged(object? sender, EventArgs e)
@@ -265,7 +287,7 @@ public partial class MainWindow : Window
         UpdateThemeUi();
         UpdatePinUi();
         UpdateFormatRows(_colorState.CurrentColor);
-        PageTitle.Text = LanguageService.Instance.Get(_showingSettings ? "SettingsTitle" : "AppTitle");
+        PageTitle.Text = LanguageService.Instance.Get("AppTitle");
     }
 
     private void OnHomeColorFormatsChanged(object? sender, EventArgs e)
@@ -289,13 +311,6 @@ public partial class MainWindow : Window
         }
     }
 
-    private void ApplyCardBackground()
-    {
-        WindowCard.SetResourceReference(
-            Border.BackgroundProperty,
-            _showingSettings ? "SettingsBackgroundBrush" : "CardBackgroundBrush");
-    }
-
     private void UpdateThemeUi()
     {
         var dark = ThemeService.EffectiveTheme == AppTheme.Dark;
@@ -309,7 +324,7 @@ public partial class MainWindow : Window
 
     private void OnGlobalHotkeyPressed(object? sender, EventArgs e)
     {
-        if (_isCapturing || SettingsPanel.IsCapturingShortcut)
+        if (_isCapturing || _settingsWindow?.IsCapturingShortcut == true)
         {
             return;
         }
@@ -342,7 +357,7 @@ public partial class MainWindow : Window
 
     private async void OnMainWindowPreviewKeyDown(object sender, KeyEventArgs e)
     {
-        if (_isCapturing || SettingsPanel.IsCapturingShortcut || Keyboard.FocusedElement is TextBoxBase)
+        if (_isCapturing || _settingsWindow?.IsCapturingShortcut == true || Keyboard.FocusedElement is TextBoxBase)
         {
             return;
         }
@@ -374,6 +389,8 @@ public partial class MainWindow : Window
         var originalWindowState = WindowState;
         var originalTopmost = Topmost;
         var originalOpacity = Opacity;
+        var settingsWindow = _settingsWindow;
+        var originalSettingsOpacity = settingsWindow?.Opacity ?? 1d;
         Color? pickedColor = null;
         Exception? failure = null;
 
@@ -383,6 +400,11 @@ public partial class MainWindow : Window
             {
                 Topmost = false;
                 Opacity = 0;
+                if (settingsWindow is not null)
+                {
+                    settingsWindow.Opacity = 0;
+                }
+
                 await Task.Delay(60);
             }
 
@@ -398,6 +420,12 @@ public partial class MainWindow : Window
             if (wasHiddenToTray)
             {
                 RestoreFromTray();
+            }
+            else if (settingsWindow is not null && ReferenceEquals(_settingsWindow, settingsWindow))
+            {
+                Opacity = originalOpacity;
+                settingsWindow.Opacity = originalSettingsOpacity;
+                settingsWindow.Activate();
             }
             else
             {
@@ -428,7 +456,7 @@ public partial class MainWindow : Window
 
         if (pickedColor is Color color)
         {
-            ShowSettings(false);
+            CloseSettingsWindow(restoreMain: true);
             _colorState.ApplySourceColor(color);
             RefreshColorState(addToHistory: false);
             PersistHistory();
@@ -447,27 +475,75 @@ public partial class MainWindow : Window
         AutomationProperties.SetName(PinButton, label);
     }
 
-    private void SettingsButton_Click(object sender, RoutedEventArgs e) => ShowSettings(true);
+    private void SettingsButton_Click(object sender, RoutedEventArgs e) => OpenSettings();
 
-    private void BackButton_Click(object sender, RoutedEventArgs e) => ShowSettings(false);
+    private void BackButton_Click(object sender, RoutedEventArgs e) => CloseSettingsWindow(restoreMain: true);
 
     private void MinimizeButton_Click(object sender, RoutedEventArgs e) => WindowState = WindowState.Minimized;
 
     private void CloseButton_Click(object sender, RoutedEventArgs e) => Close();
 
-    private void ShowSettings(bool show)
+    internal void OpenSettings()
     {
-        MainView.Visibility = show ? Visibility.Collapsed : Visibility.Visible;
-        SettingsSurface.Visibility = show ? Visibility.Visible : Visibility.Collapsed;
-        _showingSettings = show;
-        ApplyCardBackground();
-        BackButton.Visibility = show ? Visibility.Visible : Visibility.Collapsed;
-        BrandIcon.Visibility = show ? Visibility.Collapsed : Visibility.Visible;
-        PinButton.Visibility = show ? Visibility.Collapsed : Visibility.Visible;
-        QuickThemeButton.Visibility = show ? Visibility.Collapsed : Visibility.Visible;
-        TitleDivider.Visibility = show ? Visibility.Collapsed : Visibility.Visible;
-        SettingsButton.Visibility = show ? Visibility.Collapsed : Visibility.Visible;
-        PageTitle.Text = LanguageService.Instance.Get(show ? "SettingsTitle" : "AppTitle");
+        if (_settingsWindow is not null)
+        {
+            _settingsWindow.Activate();
+            return;
+        }
+
+        var settings = new SettingsWindow(this);
+        settings.ClearHistoryRequested += OnClearHistoryRequested;
+        settings.UpdateHistoryCount(_colorState.History.Count);
+        settings.SetHistoryColors(_colorState.History);
+
+        var mainWidth = ActualWidth > 0 ? ActualWidth : Width;
+        var mainCenter = Left + mainWidth / 2;
+        settings.Left = Math.Round(mainCenter - settings.Width / 2);
+        settings.Top = Top;
+        settings.Topmost = Topmost;
+
+        _settingsWindow = settings;
+        FocusManager.SetFocusedElement(this, null);
+        Keyboard.ClearFocus();
+        settings.Show();
+        settings.Activate();
+        Hide();
+    }
+
+    internal void CloseSettings() => CloseSettingsWindow(restoreMain: true);
+
+    private void CloseSettingsWindow(bool restoreMain)
+    {
+        var settings = _settingsWindow;
+        if (settings is null)
+        {
+            return;
+        }
+
+        _settingsWindow = null;
+        settings.ClearHistoryRequested -= OnClearHistoryRequested;
+        settings.PrepareForClose();
+
+        if (restoreMain)
+        {
+            var mainWidth = ActualWidth > 0 ? ActualWidth : Width;
+            var settingsCenter = settings.Left + settings.Width / 2;
+            Left = Math.Round(settingsCenter - mainWidth / 2);
+            Top = settings.Top;
+            ShowInTaskbar = true;
+            Show();
+            if (WindowState != WindowState.Normal)
+            {
+                WindowState = WindowState.Normal;
+            }
+        }
+
+        settings.Close();
+
+        if (restoreMain)
+        {
+            Activate();
+        }
     }
 
     private async void CopyButton_Click(object sender, RoutedEventArgs e)
@@ -541,7 +617,9 @@ public partial class MainWindow : Window
         RefreshColorState(addToHistory: false);
     }
 
-    private void OnHistoryColorSelected(object? sender, int index)
+    private void OnHistoryColorSelected(object? sender, int index) => SelectHistoryColor(index);
+
+    private void SelectHistoryColor(int index)
     {
         if (index < 0 || index >= _colorState.History.Count)
         {
@@ -656,7 +734,11 @@ public partial class MainWindow : Window
         _colorInputBeforeEdit = hex;
         ColorValueInput.Text = hex;
         UpdateFormatRows(color);
-        SettingsPanel.UpdateHistoryCount(_colorState.History.Count);
+        if (_settingsWindow is not null)
+        {
+            _settingsWindow.UpdateHistoryCount(_colorState.History.Count);
+            _settingsWindow.SetHistoryColors(_colorState.History);
+        }
     }
 
     private void UpdateFormatRows(Color color)

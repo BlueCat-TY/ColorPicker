@@ -28,6 +28,23 @@ public sealed class LanguageService : INotifyPropertyChanged
             ["en"] = "en.json"
         };
 
+    private static readonly IReadOnlyDictionary<string, IReadOnlyDictionary<string, string>> LegacyBuiltInValues =
+        new Dictionary<string, IReadOnlyDictionary<string, string>>(StringComparer.OrdinalIgnoreCase)
+        {
+            ["zh-CN"] = new Dictionary<string, string>
+            {
+                ["HomeFormatsHintSave"] = "点击保存图标生效"
+            },
+            ["zh-TW"] = new Dictionary<string, string>
+            {
+                ["HomeFormatsHintSave"] = "點擊儲存圖示生效"
+            },
+            ["en"] = new Dictionary<string, string>
+            {
+                ["HomeFormatsHintSave"] = "click save to apply"
+            }
+        };
+
     private static readonly IReadOnlyDictionary<string, IReadOnlyDictionary<string, string>> BuiltInTexts =
         new Dictionary<string, IReadOnlyDictionary<string, string>>(StringComparer.OrdinalIgnoreCase)
         {
@@ -70,7 +87,7 @@ public sealed class LanguageService : INotifyPropertyChanged
                 ["HomeFormatsRequired"] = "请选择 3 个颜色格式后再保存",
                 ["HomeFormatsSaved"] = "已保存",
                 ["HomeFormatsHint"] = "须选 3 个，取消后可换选；",
-                ["HomeFormatsHintSave"] = "点击保存图标生效",
+                ["HomeFormatsHintSave"] = "点击保存按钮生效",
                 ["AddFormatPlaceholder"] = "新增标签",
                 ["AddFormatLabel"] = "新增颜色格式标签",
                 ["ClearFormatInput"] = "清空输入",
@@ -84,9 +101,19 @@ public sealed class LanguageService : INotifyPropertyChanged
                 ["CaptureFailedMessage"] = "屏幕取色失败。\n\n{0}",
                 ["LanguageLabel"] = "语言",
                 ["ThemeLabel"] = "主题",
+                ["InterfaceDisplayLabel"] = "界面与显示",
+                ["AppearanceLabel"] = "外观",
+                ["FeaturesGroupLabel"] = "功能",
+                ["GeneralNavLabel"] = "通用",
+                ["DataStorageNavLabel"] = "数据存储",
+                ["AboutColorPickerLabel"] = "关于ColorPicker",
+                ["ShortcutGroupLabel"] = "快捷键",
+                ["ShortcutsNavLabel"] = "快捷键",
                 ["FollowSystem"] = "跟随系统",
                 ["LightTheme"] = "浅色",
                 ["DarkTheme"] = "深色",
+                ["LightThemeModeLabel"] = "浅色模式",
+                ["DarkThemeModeLabel"] = "深色模式",
                 ["ShortcutLabel"] = "吸管取色快捷键",
                 ["ClickToModifyShortcut"] = "点击修改快捷键",
                 ["ModifyShortcutName"] = "修改吸管取色快捷键",
@@ -95,7 +122,19 @@ public sealed class LanguageService : INotifyPropertyChanged
                 ["StartupLabel"] = "开机自启",
                 ["TrayLabel"] = "关闭时最小化到托盘",
                 ["TraySilentHint"] = "开启后，开机自启会静默启动到托盘，不弹出窗口",
+                ["MinimizeOnCloseHint"] = "关闭窗口时隐藏到系统托盘，不退出程序",
+                ["MinimizeOnCloseLabel"] = "关闭最小化",
+                ["SilentStartupLabel"] = "静默启动",
+                ["SilentStartupHint"] = "开机自启时隐藏窗口，直接驻留系统托盘",
                 ["About"] = "关于",
+                ["VersionInfoLabel"] = "版本信息",
+                ["CheckUpdatesLabel"] = "检查更新",
+                ["HelpLabel"] = "ColorPicker 帮助",
+                ["ViewHelpLabel"] = "查看帮助",
+                ["SourceCodeLabel"] = "源代码",
+                ["FeedbackLabel"] = "意见反馈",
+                ["CopyrightLine1"] = "颜色选取器 版权所有",
+                ["CopyrightLine2"] = "Copyright © 2026 BlueCat-TY. All Rights Reserved.",
                 ["VersionFormat"] = "版本 {0}",
                 ["Links"] = "友情链接",
                 ["FontLicenseTooltip"] = "查看 JetBrains Mono 字体许可",
@@ -154,7 +193,7 @@ public sealed class LanguageService : INotifyPropertyChanged
                 ["HomeFormatsRequired"] = "請選擇 3 個色彩格式後再儲存",
                 ["HomeFormatsSaved"] = "已儲存",
                 ["HomeFormatsHint"] = "須選 3 個，取消後可換選；",
-                ["HomeFormatsHintSave"] = "點擊儲存圖示生效",
+                ["HomeFormatsHintSave"] = "點擊儲存按鈕生效",
                 ["AddFormatPlaceholder"] = "新增標籤",
                 ["AddFormatLabel"] = "新增色彩格式標籤",
                 ["ClearFormatInput"] = "清除輸入",
@@ -168,9 +207,19 @@ public sealed class LanguageService : INotifyPropertyChanged
                 ["CaptureFailedMessage"] = "螢幕取色失敗。\n\n{0}",
                 ["LanguageLabel"] = "語言",
                 ["ThemeLabel"] = "主題",
+                ["InterfaceDisplayLabel"] = "介面與顯示",
+                ["AppearanceLabel"] = "外觀",
+                ["FeaturesGroupLabel"] = "功能",
+                ["GeneralNavLabel"] = "通用",
+                ["DataStorageNavLabel"] = "資料儲存",
+                ["AboutColorPickerLabel"] = "關於ColorPicker",
+                ["ShortcutGroupLabel"] = "快速鍵",
+                ["ShortcutsNavLabel"] = "快速鍵",
                 ["FollowSystem"] = "跟隨系統",
                 ["LightTheme"] = "淺色",
                 ["DarkTheme"] = "深色",
+                ["LightThemeModeLabel"] = "淺色模式",
+                ["DarkThemeModeLabel"] = "深色模式",
                 ["ShortcutLabel"] = "滴管取色快速鍵",
                 ["ClickToModifyShortcut"] = "點擊以變更快速鍵",
                 ["ModifyShortcutName"] = "變更滴管取色快速鍵",
@@ -179,7 +228,19 @@ public sealed class LanguageService : INotifyPropertyChanged
                 ["StartupLabel"] = "開機時自動啟動",
                 ["TrayLabel"] = "關閉時最小化至系統匣",
                 ["TraySilentHint"] = "開啟後，開機時自動啟動會靜默啟動至系統匣，不彈出視窗",
+                ["MinimizeOnCloseHint"] = "關閉視窗時隱藏至系統匣，不結束程式",
+                ["MinimizeOnCloseLabel"] = "關閉最小化",
+                ["SilentStartupLabel"] = "靜默啟動",
+                ["SilentStartupHint"] = "開機時自動啟動會隱藏視窗，直接駐留系統匣",
                 ["About"] = "關於",
+                ["VersionInfoLabel"] = "版本資訊",
+                ["CheckUpdatesLabel"] = "檢查更新",
+                ["HelpLabel"] = "ColorPicker 說明",
+                ["ViewHelpLabel"] = "檢視說明",
+                ["SourceCodeLabel"] = "原始碼",
+                ["FeedbackLabel"] = "意見反應",
+                ["CopyrightLine1"] = "顏色選取器 版權所有",
+                ["CopyrightLine2"] = "Copyright © 2026 BlueCat-TY. All Rights Reserved.",
                 ["VersionFormat"] = "版本 {0}",
                 ["Links"] = "相關連結",
                 ["FontLicenseTooltip"] = "檢視 JetBrains Mono 字型授權",
@@ -238,7 +299,7 @@ public sealed class LanguageService : INotifyPropertyChanged
                 ["HomeFormatsRequired"] = "Select 3 color formats before saving",
                 ["HomeFormatsSaved"] = "Saved",
                 ["HomeFormatsHint"] = "Pick 3, uncheck one to swap; ",
-                ["HomeFormatsHintSave"] = "click save to apply",
+                ["HomeFormatsHintSave"] = "click Save to apply",
                 ["AddFormatPlaceholder"] = "Add tag",
                 ["AddFormatLabel"] = "Add color format tag",
                 ["ClearFormatInput"] = "Clear input",
@@ -252,9 +313,19 @@ public sealed class LanguageService : INotifyPropertyChanged
                 ["CaptureFailedMessage"] = "Screen capture failed.\n\n{0}",
                 ["LanguageLabel"] = "Language",
                 ["ThemeLabel"] = "Theme",
+                ["InterfaceDisplayLabel"] = "Interface & display",
+                ["AppearanceLabel"] = "Appearance",
+                ["FeaturesGroupLabel"] = "Features",
+                ["GeneralNavLabel"] = "General",
+                ["DataStorageNavLabel"] = "Data & storage",
+                ["AboutColorPickerLabel"] = "About ColorPicker",
+                ["ShortcutGroupLabel"] = "Shortcut",
+                ["ShortcutsNavLabel"] = "Shortcuts",
                 ["FollowSystem"] = "System",
                 ["LightTheme"] = "Light",
                 ["DarkTheme"] = "Dark",
+                ["LightThemeModeLabel"] = "Light mode",
+                ["DarkThemeModeLabel"] = "Dark mode",
                 ["ShortcutLabel"] = "Eyedropper shortcut",
                 ["ClickToModifyShortcut"] = "Click to change shortcut",
                 ["ModifyShortcutName"] = "Change eyedropper shortcut",
@@ -263,7 +334,19 @@ public sealed class LanguageService : INotifyPropertyChanged
                 ["StartupLabel"] = "Start with Windows",
                 ["TrayLabel"] = "Minimize to tray on close",
                 ["TraySilentHint"] = "When on, Start with Windows launches silently to the tray without opening a window",
+                ["MinimizeOnCloseHint"] = "Hide the window in the tray when closed instead of exiting",
+                ["MinimizeOnCloseLabel"] = "Minimize on close",
+                ["SilentStartupLabel"] = "Start silently",
+                ["SilentStartupHint"] = "Hide the window in the tray when launched at startup",
                 ["About"] = "About",
+                ["VersionInfoLabel"] = "Version",
+                ["CheckUpdatesLabel"] = "Check for updates",
+                ["HelpLabel"] = "ColorPicker Help",
+                ["ViewHelpLabel"] = "View help",
+                ["SourceCodeLabel"] = "Source code",
+                ["FeedbackLabel"] = "Feedback",
+                ["CopyrightLine1"] = "Color Picker. All rights reserved.",
+                ["CopyrightLine2"] = "Copyright © 2026 BlueCat-TY. All Rights Reserved.",
                 ["VersionFormat"] = "Version {0}",
                 ["Links"] = "Links",
                 ["FontLicenseTooltip"] = "View JetBrains Mono font license",
@@ -407,6 +490,7 @@ public sealed class LanguageService : INotifyPropertyChanged
                 if (BuiltInTexts.TryGetValue(code, out var builtIn))
                 {
                     var merged = new Dictionary<string, string>(texts);
+                    ApplyLegacyBuiltInMigrations(code, merged, builtIn);
                     foreach (var pair in builtIn)
                     {
                         merged.TryAdd(pair.Key, pair.Value);
@@ -439,6 +523,27 @@ public sealed class LanguageService : INotifyPropertyChanged
             .OrderBy(option => PreferredOrderIndex(option.Code))
             .ThenBy(option => option.DisplayName, StringComparer.OrdinalIgnoreCase)
             .ToArray();
+    }
+
+    private static void ApplyLegacyBuiltInMigrations(
+        string code,
+        Dictionary<string, string> texts,
+        IReadOnlyDictionary<string, string> builtIn)
+    {
+        if (!LegacyBuiltInValues.TryGetValue(code, out var legacyValues))
+        {
+            return;
+        }
+
+        foreach (var pair in legacyValues)
+        {
+            if (texts.TryGetValue(pair.Key, out var current) &&
+                string.Equals(current, pair.Value, StringComparison.Ordinal) &&
+                builtIn.TryGetValue(pair.Key, out var updated))
+            {
+                texts[pair.Key] = updated;
+            }
+        }
     }
 
     private static int PreferredOrderIndex(string code)

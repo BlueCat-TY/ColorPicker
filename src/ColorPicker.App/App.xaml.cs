@@ -26,7 +26,7 @@ public partial class App : Application
 
         _mainWindow = new MainWindow();
         MainWindow = _mainWindow;
-        if (StartupService.ShouldStartHidden(e.Args, SettingsStore.Current.MinimizeToTray))
+        if (StartupService.ShouldStartHidden(e.Args, SettingsStore.Current.SilentStartup))
         {
             _mainWindow.StartHiddenToTray();
         }

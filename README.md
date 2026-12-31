@@ -1,155 +1,104 @@
-# 颜色选取器 · ColorPicker
+<p align="center">
+  <img src="docs/app-icon.png" width="88" height="88" alt="ColorPicker icon" />
+</p>
 
-Windows 10 / 11 x64 桌面屏幕取色工具，采用 WPF 编写，默认单文件发布，解压即可运行。
+<h1 align="center">ColorPicker</h1>
 
 <p align="center">
-  <img src="docs/app-icon.png" width="128" alt="颜色选取器图标" />
+  <strong>一吸取色，恰到好处。</strong><br/>
+  <em>Pick the color, effortlessly.</em>
 </p>
 
 <p align="center">
-  <a href="#界面预览">界面预览</a> ·
-  <a href="#功能特性">功能特性</a> ·
-  <a href="#下载与安装">下载与安装</a> ·
-  <a href="#从源码构建">从源码构建</a>
+  <a href="https://github.com/BlueCat-TY/ColorPicker/releases"><img src="https://img.shields.io/github/v/release/BlueCat-TY/ColorPicker?style=flat-square&color=16A34A" alt="Release" /></a>
+  <img src="https://img.shields.io/badge/Platform-Windows%2010%2F11%20x64-18181B?style=flat-square" alt="Platform" />
+  <img src="https://img.shields.io/badge/.NET-10%20%7C%20WPF-512BD4?style=flat-square" alt="Tech Stack" />
+  <a href="LICENSE"><img src="https://img.shields.io/badge/License-GPL--3.0-3F3F46?style=flat-square" alt="License" /></a>
 </p>
 
-## 界面预览
+---
 
-<table align="center" width="100%">
-  <tr>
-    <th width="50%"><div align="center">主界面 · 浅色</div></th>
-    <th width="50%"><div align="center">主界面 · 深色</div></th>
-  </tr>
-  <tr>
-    <td width="50%" align="center"><img src="docs/screenshots/main-light.png" width="190" alt="主界面 · 浅色"></td>
-    <td width="50%" align="center"><img src="docs/screenshots/main-dark.png" width="190" alt="主界面 · 深色"></td>
-  </tr>
-</table>
+常见的屏幕取色工具要么臃肿，要么只给一个色值就匆匆退场。做 **ColorPicker（颜色选取器）** 的初衷很简单：想要一个像系统小工具一样轻、像微信设置页一样清爽顺手的 Windows 取色器，按一下快捷键就能取色、看色阶、复制各种格式。
 
-<table align="center" width="100%">
-  <tr>
-    <th width="50%"><div align="center">设置页 · 浅色</div></th>
-    <th width="50%"><div align="center">设置页 · 深色</div></th>
-  </tr>
-  <tr>
-    <td width="50%" align="center"><img src="docs/screenshots/settings-light.png" width="190" alt="设置页 · 浅色"></td>
-    <td width="50%" align="center"><img src="docs/screenshots/settings-dark.png" width="190" alt="设置页 · 深色"></td>
-  </tr>
-</table>
+基于 **.NET 10 + WPF** 原生开发，无 Electron / WebView 依赖，单文件发布、常驻托盘低占用；界面背景与按钮强调色会随当前颜色柔和渐变，让每一次取色都有一点愉悦的视觉反馈。
 
-<table align="center" width="100%">
-  <tr>
-    <th width="50%"><div align="center">设置页 · 繁體中文</div></th>
-    <th width="50%"><div align="center">设置页 · English</div></th>
-  </tr>
-  <tr>
-    <td width="50%" align="center"><img src="docs/screenshots/settings-zh-TW.png" width="190" alt="设置页 · 繁體中文"></td>
-    <td width="50%" align="center"><img src="docs/screenshots/settings-en.png" width="190" alt="设置页 · English"></td>
-  </tr>
-</table>
+<p align="center">
+  <img src="docs/screenshots/cover.png" alt="ColorPicker Cover" width="100%" />
+</p>
 
-<table align="center" width="100%">
-  <tr>
-    <th width="50%"><div align="center">主页展示颜色格式 · 设置</div></th>
-    <th width="50%"><div align="center">主页展示颜色格式 · 主界面</div></th>
-  </tr>
-  <tr>
-    <td width="50%" align="center"><img src="docs/screenshots/settings-home-formats.png" width="190" alt="自定义主页展示颜色格式 · 设置"></td>
-    <td width="50%" align="center"><img src="docs/screenshots/main-home-formats.png" width="190" alt="自定义主页展示颜色格式 · 主界面"></td>
-  </tr>
-</table>
+## 预览
 
-<table align="center" width="100%">
-  <tr>
-    <th width="50%"><div align="center">取色预览 · 1×</div></th>
-    <th width="50%"><div align="center">取色预览 · 2.5×</div></th>
-  </tr>
-  <tr>
-    <td width="50%" align="center"><img src="docs/screenshots/capture-1x.png" width="190" alt="取色预览 · 1×"></td>
-    <td width="50%" align="center"><img src="docs/screenshots/capture-2.5x.png" width="190" alt="取色预览 · 2.5×"></td>
-  </tr>
-</table>
+| 主界面（浅色） | 主界面（深色） |
+| :---: | :---: |
+| <img src="docs/screenshots/main-light.png" width="215" alt="主界面浅色" /> | <img src="docs/screenshots/main-dark.png" width="215" alt="主界面深色" /> |
+| **通用设置（浅色）** | **通用设置（深色）** |
+| <img src="docs/screenshots/settings-light.png" width="440" alt="通用设置浅色" /> | <img src="docs/screenshots/settings-dark.png" width="440" alt="通用设置深色" /> |
+| **快捷键设置** | **数据存储（历史颜色与主页格式）** |
+| <img src="docs/screenshots/settings-shortcuts.png" width="440" alt="快捷键设置" /> | <img src="docs/screenshots/settings-storage.png" width="440" alt="数据存储设置" /> |
+| **关于页面** | **多语言界面（English）** |
+| <img src="docs/screenshots/settings-about.png" width="440" alt="关于页面" /> | <img src="docs/screenshots/settings-en.png" width="440" alt="English 设置页" /> |
 
-<table align="center" width="100%">
-  <tr>
-    <th width="50%"><div align="center">窗口置顶</div></th>
-    <th width="50%"><div align="center">基准色：小三角代表吸取的初始颜色</div></th>
-  </tr>
-  <tr>
-    <td width="50%" align="center"><img src="docs/screenshots/window-pinned.png" width="190" alt="窗口置顶"></td>
-    <td width="50%" align="center"><img src="docs/screenshots/shade-base-marker.png" width="190" alt="小三角基准色"></td>
-  </tr>
-</table>
+## 特性
 
-## 功能特性
+### 核心功能
 
-- **屏幕吸管取色**：多显示器冻结画面、放大镜、十字准星、滚轮缩放、方向键逐像素微调，支持确认与取消。
-- **20 档感知均匀色阶**：使用 OKLCH 生成更暗和更亮的连续变化，基准档位会根据当前颜色明度自动定位，极端浅色或深色不会再出现一半重复色块。
-- **当前颜色编辑**：HEX 输入框支持回车、失焦提交，`Esc` 还原；内容未改变时不会新增历史记录。
-- **可自定义颜色格式卡片**：主页默认展示 HEX、RGB、HSL，可在设置页最多勾选 3 种常见格式，也支持新增、删除自定义格式标签；一键复制，复制成功后显示绿色对勾反馈，约 1.2 秒恢复。
-- **历史颜色**：最多保存 11 条，自动去重置顶，支持点击回选和清空。
-- **主题切换**：浅色、深色、跟随系统三种模式，界面背景和强调色会随当前颜色动态调整。
-- **多语言**：内置简体中文、繁體中文、English 三种语言，可在设置页下拉框切换；语言文本位于 exe 同目录 `Config\Language` 下的 JSON 文件中，可直接编辑。新增任意 `*.json`（包含 `"LanguageName"` 字段作为下拉显示名）后重新打开设置页或展开下拉框即可自动出现在语言选项中，缺失条目优先回退到对应内置文本，未知语言回退到内置简体中文。
-- **全局快捷键**：默认 `Ctrl + Shift + X`，程序不在前台或缩到托盘时也能直接启动取色；设置页支持录制和更换组合键。
-- **桌面集成**：窗口置顶、开机自启、关闭时最小化到托盘；从托盘恢复窗口或取色成功后都会自动回到主页面。开机自启与关闭时最小化到托盘同时开启时，随系统登录会静默启动到托盘，不弹出主窗口。
-- **单实例运行**：重复双击 exe 不会启动第二个进程，而是直接激活已运行的窗口（最小化或缩到托盘时也会恢复显示）。
-- **轻量发布**：发布目录和压缩包内只有单个 `ColorPicker.exe`，`Config` 配置在首次运行时自动生成。
+- **全局吸管取色**：默认 `Ctrl + Shift + X` 全局唤起，程序在后台或缩到托盘也能直接取色；冻结多显示器画面，提供放大镜、十字准星与滚轮缩放（1×–3×，步进 0.25×），支持方向键逐像素微调。
+- **20 档感知均匀色阶**：基于 OKLCH 生成更暗与更亮的连续 20 档色阶，基准档位随当前颜色明度自动定位，小三角标记初始吸取的基准色，拖动即可挑到理想深浅。
+- **当前颜色直接编辑**：HEX 输入框支持回车与失焦提交、`Esc` 还原，内容未变化时不会重复写入历史。
+- **主页展示颜色格式自定义**：默认展示 HEX、RGB、HSL，可在「设置 > 数据存储」中从 HEX、RGB、HSL、HSB、HWB、CMYK、OKLCH 及扩展格式标签中任选 3 种展示；一键复制并显示绿色对勾反馈（约 1.2 秒恢复）。
+- **历史颜色**：最多自动去重保存 11 条并置顶最新颜色，支持点击色块快速回选与一键清空。
+
+### 界面与原生体验
+
+- **仿微信双栏独立设置窗口**：620×440 紧凑独立窗口（`SettingsWindow`），左侧胶囊圆角菜单分为 **通用 / 快捷键 / 数据存储 / 关于**；仅按住标题栏可拖动，支持最小化与关闭，切换时与主窗口保持水平中心对齐、不抖动。
+- **通用**：「界面与显示」中切换浅色 / 深色 / 跟随系统外观与界面语言；「功能」分组集中管理开机自启、静默启动与关闭最小化。
+- **快捷键**：独立菜单管理吸管取色全局快捷键，点击按钮即可录制新组合键（按 `Esc` 或点击外部取消录制）。
+- **数据存储**：顶部展示历史颜色条数与方形只读色块（不抢占当前色），下方卡片式管理主页展示颜色格式（已选计数、重置与绿色主色保存按钮）。
+- **关于**：版本信息与「检查更新」（跳转 Releases）、「查看帮助」（打开项目说明），底部提供字体许可、图标许可、源代码与意见反馈入口及版权信息。
+- **多语言可扩展**：内置简体中文、繁體中文、English；界面文案保存在 exe 同目录 `Config\Language\*.json` 中可直接修改，新增带 `"LanguageName"` 字段的 JSON 文件会自动出现在语言下拉框中，缺失条目自动回退。
+- **桌面集成与单实例**：支持窗口置顶、开机自启（`--startup`）、独立静默启动与关闭最小化到托盘（静默启动与关闭最小化互不影响）；重复双击 exe 只会激活已有窗口，不会重复启动进程。
 
 ## 下载与安装
 
-在 GitHub 仓库的 [**Releases**](https://github.com/BlueCat-TY/ColorPicker/releases/latest) 页面选择需要的版本，或直接点击下方链接下载：
+前往 [Releases](https://github.com/BlueCat-TY/ColorPicker/releases/latest) 下载对应压缩包（x64 单文件，解压即用）：
 
 | 文件 | 大小参考 | 运行要求 | 对应源码 |
-| --- | --- | --- | --- |
-| [`ColorPicker-1.0.1-win-x64.zip`](https://github.com/BlueCat-TY/ColorPicker/releases/download/v1.0.1/ColorPicker-1.0.1-win-x64.zip) | 约 0.31 MB | 需要已安装 .NET 10 Desktop Runtime x64 | [v1.0.1 源码](https://github.com/BlueCat-TY/ColorPicker/tree/v1.0.1) |
-| [`ColorPicker-1.0.1-win-x64-self-contained.zip`](https://github.com/BlueCat-TY/ColorPicker/releases/download/v1.0.1/ColorPicker-1.0.1-win-x64-self-contained.zip) | 约 66.83 MB | 自带 .NET 10 运行时，无需额外安装，解压即用 | [v1.0.1 源码](https://github.com/BlueCat-TY/ColorPicker/tree/v1.0.1) |
+| --- | :---: | --- | --- |
+| [`ColorPicker-1.0.2-win-x64.zip`](https://github.com/BlueCat-TY/ColorPicker/releases/download/v1.0.2/ColorPicker-1.0.2-win-x64.zip) | 约 0.31 MB | 需已安装 .NET 10 Desktop Runtime x64 | [v1.0.2](https://github.com/BlueCat-TY/ColorPicker/tree/v1.0.2) |
+| [`ColorPicker-1.0.2-win-x64-self-contained.zip`](https://github.com/BlueCat-TY/ColorPicker/releases/download/v1.0.2/ColorPicker-1.0.2-win-x64-self-contained.zip) | 约 66.84 MB | 自带 .NET 10 运行时，无需额外安装 | [v1.0.2](https://github.com/BlueCat-TY/ColorPicker/tree/v1.0.2) |
 
 使用步骤：
 
-1. 下载并解压压缩包。
-2. 双击运行 `ColorPicker.exe`。
-3. 首次启动会在 exe 同目录生成 `Config\settings.json` 以及 `Config\Language\zh-CN.json`、`zh-TW.json`、`en.json` 三个语言文件，之后启动直接读取。
-4. 如果开启了“关闭时最小化到托盘”，关闭窗口后可从托盘图标恢复或退出。
+1. 下载并解压压缩包，双击运行 `ColorPicker.exe`（请放在有写入权限的目录中）。
+2. 首次启动会在 exe 同目录生成 `Config\settings.json` 与 `Config\Language\zh-CN.json`、`zh-TW.json`、`en.json`。
+3. 开启「关闭最小化」后，关闭主窗口会隐藏到系统托盘，可通过托盘图标恢复或右键退出。
 
-> 程序会把配置写在 exe 同目录的 `Config` 文件夹中，请将程序放在有写入权限的目录中，避免只读目录导致设置无法保存。
+## 快捷键与操作
 
-## 快捷键与取色操作
+全局快捷键、开机自启与静默启动均可在设置中自定义。下表以默认键位为例：
 
-取色模式：
-
-| 操作 | 作用 |
-| --- | --- |
-| 鼠标左键 | 确认当前取色 |
-| 鼠标右键按下后松开 | 取消取色 |
-| `Esc` | 取消取色 |
-| `Enter` 或 `Space` | 确认当前取色 |
-| 方向键 | 以 1 像素微调采样点 |
-| `Shift` + 方向键 | 以 10 像素粗调采样点 |
-| 鼠标滚轮 | 在 1× 到 3× 之间缩放放大镜（默认 1×），步进 0.25× |
-
-键盘微调后再次大幅移动鼠标（水平或垂直超过 12 像素），会自动退出键盘锁定并重新跟随鼠标。
-
-主页与系统：
-
-- 默认全局吸管快捷键：`Ctrl + Shift + X`
-- 设置页“吸管取色快捷键”可录制新的组合键，内容为 `Esc` 或点击按钮外可取消录制
-- 设置页“开机自启”使用当前用户启动项（命令行带 `--startup` 参数）；与“关闭时最小化到托盘”同时开启时，登录后静默驻留托盘，手动双击 exe 仍正常显示窗口
-- 设置页“关闭时最小化到托盘”可控制关闭窗口时隐藏到系统托盘
+| 快捷键 / 操作 | 功能 |
+| :--- | :--- |
+| `Ctrl + Shift + X`（可在「设置 > 快捷键」修改） | 全局唤起屏幕吸管取色（支持托盘驻留时触发） |
+| `鼠标左键` / `Enter` / `Space` | 确认当前取色并返回主界面 |
+| `鼠标右键` / `Esc` | 取消取色 |
+| `↑ ↓ ← →` / `Shift + 方向键` | 采样点 1px 微调 / 10px 粗调（大幅移动鼠标自动恢复跟随） |
+| `鼠标滚轮` | 在 1×–3× 间缩放放大镜（步进 0.25×，默认 1×） |
+| 点击历史颜色色块 | 将历史颜色设为当前颜色 |
+| 点击格式行右侧复制按钮 | 复制对应格式色值到剪贴板 |
 
 ## 数据与隐私
 
-- 所有配置和颜色历史仅保存在本机，不会上传到网络。
-- 发布包不包含历史记录和预置 `settings.json`，首次运行才生成默认配置。
-- `Config\settings.json` 保存主题、语言、历史颜色和关闭时最小化到托盘开关，不保存当前颜色与色阶选中档位。
-- `Config\Language` 下的 `zh-CN.json`、`zh-TW.json`、`en.json` 为界面文本配置，可自行修改译文；缺少的条目会自动回退到内置文本。新增其他语言文件（如 `ja.json`，内含 `"LanguageName": "日本語"`）会自动加载到语言下拉选项中。
-- 吸管快捷键和开机自启状态保存在当前用户注册表：`HKEY_CURRENT_USER\Software\ColorPicker` 与启动项 `Run\ColorPicker`。
+- 所有配置与颜色历史仅保存在本机，不上传任何网络服务（「检查更新」「查看帮助」等按钮仅在你主动点击时用浏览器打开 GitHub 页面）。
+- `Config\settings.json` 保存外观主题、语言、历史颜色、主页展示格式与自定义标签，以及「静默启动 / 关闭最小化」开关；不保存当前颜色、色阶选中档位与开机自启状态。
+- 吸管快捷键保存在注册表 `HKEY_CURRENT_USER\Software\ColorPicker`，开机自启注册在 `HKEY_CURRENT_USER\Software\Microsoft\Windows\CurrentVersion\Run`。
 
-## 从源码构建
+## 开发与构建
 
 环境要求：
 
 - Windows 10 / 11 x64
-- .NET 10 SDK（SDK 版本约束见 `global.json`）
+- .NET 10 SDK（版本约束见 `global.json`）
 
 常用命令：
 
@@ -160,7 +109,7 @@ dotnet test ColorPicker.sln -c Release --no-build
 dotnet run --project src\ColorPicker.App\ColorPicker.App.csproj
 ```
 
-发布两个版本：
+发布单文件压缩包：
 
 ```powershell
 .\scripts\publish.ps1                              # 同时生成框架依赖版与自包含版
@@ -168,28 +117,24 @@ dotnet run --project src\ColorPicker.App\ColorPicker.App.csproj
 .\scripts\publish.ps1 -Variant SelfContained       # 只生成自包含版
 ```
 
-发布脚本默认会清理本机旧版快捷键与自启状态，并按全新状态生成压缩包；需要保留本机状态时加 `-KeepLocalState`。
+构建产物位于 `artifacts/packages/`。发布脚本默认会备份并清理本机旧版快捷键与自启状态，按全新状态打包；需要保留本机状态时加 `-KeepLocalState`。
 
-当前自动化测试基线：**103 通过、1 跳过、0 失败**（跳过项为既有 `LayoutTests` DPI 布局检查）。
+当前自动化测试基线：**112 通过、1 跳过、0 失败**（跳过项为既有 `LayoutTests` DPI 布局检查）。
 
-## 工程结构
+### 工程结构
 
 ```text
 src/ColorPicker.App/
-  Views/       主窗口、设置页、取色覆盖层
-  Controls/    色阶、历史颜色条、图标按钮等可复用控件
-  Services/    颜色解析、主题、设置、全局快捷键、屏幕抓取等
-  Models/      颜色状态与设置模型
+  Views/       主窗口（MainWindow）、独立设置窗口（SettingsWindow / SettingsView）、取色覆盖层
+  Controls/    色阶（ShadeRail）、历史颜色条（HistoryStrip）、图标按钮等可复用控件
+  Services/    颜色格式化、主题与动态配色、多语言、设置与快捷键、屏幕抓取、托盘等
+  Models/      颜色状态、颜色格式目录与设置模型
   Themes/      浅色 / 深色主题与控件样式
   Assets/      JetBrains Mono 字体、Lucide 图标、应用图标与许可文本
 tests/ColorPicker.App.Tests/   xUnit 自动化测试
 scripts/publish.ps1           Windows x64 发布入口
-scripts/New-AppIcon.ps1       应用图标生成脚本
-docs/screenshots/             README 展示截图（主界面、设置页、取色预览、置顶与基准标记）
-outputs/                      使用说明、交接文档、阶段验收记录
+docs/screenshots/             README 展示截图
 ```
-
-技术栈：**.NET 10 + WPF + WinForms NotifyIcon + GDI 屏幕抓取**，无第三方 UI 框架；界面数值字体使用内嵌的 JetBrains Mono，图标来自 Lucide，均可在程序“设置 > 友情链接”中查看许可文本。
 
 ## 项目文档
 
@@ -197,13 +142,12 @@ outputs/                      使用说明、交接文档、阶段验收记录
 - [二次开发交接文档](outputs/颜色选取器-交接文档.md)
 - [第 5 阶段验收记录](outputs/颜色选取器-第5阶段验收记录.md)
 
-## 第三方资源
+## 致谢
 
-- **JetBrains Mono**：界面数值字体，许可全文已内嵌在程序中
-- **Lucide**：界面图标，许可全文已内嵌在程序中
+- 界面数值字体：[JetBrains Mono](https://www.jetbrains.com/lp/mono/)（OFL-1.1，许可全文已内嵌于程序「设置 > 关于 > 字体许可」）
+- 界面图标：[Lucide](https://lucide.dev/)（ISC License，许可全文已内嵌于程序「设置 > 关于 > 图标许可」）
+- 应用图标：由 `scripts/New-AppIcon.ps1` 生成，正圆扁平调色盘配 5 色颜料点
 
-应用图标由 `scripts/New-AppIcon.ps1` 生成：正圆扁平化调色盘，使用红、橙、蓝、绿、紫 5 个颜料点，无画笔、无渐变和阴影。
+## License
 
-## 许可证
-
-本项目采用 [GNU General Public License v3.0（GPL-3.0）](LICENSE) 开源。
+本项目基于 [GNU General Public License v3.0（GPL-3.0）](LICENSE) 开源。

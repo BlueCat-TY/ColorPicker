@@ -1,6 +1,7 @@
 using System.Threading;
 using System.Windows;
 using System.Windows.Controls;
+using System.Windows.Documents;
 using ColorPicker.App.Controls;
 using ColorPicker.App.Models;
 using ColorPicker.App.Services;
@@ -107,6 +108,12 @@ public class ProjectSmokeTests
 
             try
             {
+                double GetFontSize(string styleKey) => (double)Assert.IsType<Style>(app.FindResource(styleKey))
+                    .Setters
+                    .OfType<Setter>()
+                    .Single(setter => setter.Property == TextBlock.FontSizeProperty)
+                    .Value;
+
                 var valuesFont = Assert.IsType<FontFamily>(app.FindResource("ValuesFontFamily"));
                 Assert.Contains("JetBrains Mono", valuesFont.Source);
 
@@ -172,7 +179,7 @@ public class ProjectSmokeTests
                 var dynamicAccent = Assert.IsType<SolidColorBrush>(
                     app.TryFindResource("CurrentColorAccentBrush")).Color;
 
-                Assert.Equal(Color.FromRgb(0x0C, 0x4C, 0x95), settingsAccentBefore);
+                Assert.Equal(Color.FromRgb(0x15, 0xAC, 0x70), settingsAccentBefore);
                 Assert.Equal(settingsAccentBefore, settingsAccentAfter);
                 Assert.NotEqual(dynamicAccent, settingsAccentAfter);
                 Assert.Equal(Color.FromRgb(0x43, 0x43, 0x43), copyAccentAfter);
@@ -183,19 +190,28 @@ public class ProjectSmokeTests
                 ThemeService.ApplyTheme(AppTheme.Dark, persist: false);
                 var darkSettingsAccent = Assert.IsType<SolidColorBrush>(
                     app.TryFindResource("SettingsAccentBrush")).Color;
-                Assert.Equal(Color.FromRgb(0x53, 0x9E, 0xFF), darkSettingsAccent);
+                Assert.Equal(Color.FromRgb(0x0D, 0xA8, 0x69), darkSettingsAccent);
                 Assert.Equal(Color.FromRgb(0xF2, 0xF2, 0xF2), Assert.IsType<SolidColorBrush>(app.TryFindResource("CopyButtonAccentBrush")).Color);
                 Assert.Equal(Color.FromArgb(0x26, 0xFF, 0xFF, 0xFF), Assert.IsType<SolidColorBrush>(app.TryFindResource("CopyButtonHoverBackgroundBrush")).Color);
                 Assert.Equal(Color.FromRgb(0x4A, 0xB8, 0x63), Assert.IsType<SolidColorBrush>(app.TryFindResource("CopySuccessForegroundBrush")).Color);
                 Assert.Null(app.TryFindResource("CopySuccessBackgroundBrush"));
                 Assert.Equal(
-                    Color.FromRgb(0x24, 0x24, 0x24),
+                    Color.FromRgb(0x1E, 0x1E, 0x1F),
                     Assert.IsType<SolidColorBrush>(app.TryFindResource("SettingsBackgroundBrush")).Color);
+                Assert.Equal(
+                    Color.FromRgb(0x2F, 0x2F, 0x30),
+                    Assert.IsType<SolidColorBrush>(app.TryFindResource("SettingsSidebarBrush")).Color);
 
                 ThemeService.ApplyTheme(AppTheme.Light, persist: false);
                 Assert.Equal(
-                    Color.FromRgb(0xF8, 0xF8, 0xF8),
+                    Color.FromRgb(0xFA, 0xFA, 0xFA),
                     Assert.IsType<SolidColorBrush>(app.TryFindResource("SettingsBackgroundBrush")).Color);
+                Assert.Equal(
+                    Color.FromRgb(0xEE, 0xEE, 0xF0),
+                    Assert.IsType<SolidColorBrush>(app.TryFindResource("SettingsSidebarBrush")).Color);
+                Assert.Equal(
+                    Color.FromRgb(0x19, 0xC8, 0x82),
+                    Assert.IsType<SolidColorBrush>(app.TryFindResource("SettingsDropdownBadgeBrush")).Color);
 
                 foreach (var key in new[]
                          {
@@ -219,19 +235,207 @@ public class ProjectSmokeTests
                 var view = new SettingsView();
                 var fontLicenseButton = Assert.IsType<Button>(view.FindName("FontLicenseButton"));
                 var lucideLicenseButton = Assert.IsType<Button>(view.FindName("LucideLicenseButton"));
+                var sourceCodeButton = Assert.IsType<Button>(view.FindName("SourceCodeButton"));
+                var feedbackButton = Assert.IsType<Button>(view.FindName("FeedbackButton"));
                 var linksPanel = Assert.IsType<WrapPanel>(VisualTreeHelper.GetParent(fontLicenseButton));
                 Assert.Equal(Orientation.Horizontal, linksPanel.Orientation);
                 Assert.Same(linksPanel, VisualTreeHelper.GetParent(lucideLicenseButton));
+                Assert.Same(linksPanel, VisualTreeHelper.GetParent(sourceCodeButton));
+                Assert.Same(linksPanel, VisualTreeHelper.GetParent(feedbackButton));
                 Assert.NotNull(view.FindName("ShortcutButton"));
-                var capsule = Assert.IsType<Border>(view.FindName("ThemeCapsule"));
-                Assert.Equal(new CornerRadius(14), capsule.CornerRadius);
-                Assert.Null(view.FindName("ThemeSelection"));
-                var systemOption = Assert.IsType<SegmentRadioButton>(view.FindName("SystemThemeOption"));
-                var lightOption = Assert.IsType<SegmentRadioButton>(view.FindName("LightThemeOption"));
-                var darkOption = Assert.IsType<SegmentRadioButton>(view.FindName("DarkThemeOption"));
-                Assert.Equal(new CornerRadius(14, 0, 0, 14), systemOption.CornerRadius);
-                Assert.Equal(new CornerRadius(0), lightOption.CornerRadius);
-                Assert.Equal(new CornerRadius(0, 14, 14, 0), darkOption.CornerRadius);
+                Assert.IsType<ComboBox>(view.FindName("ThemeComboBox"));
+                Assert.IsType<ComboBox>(view.FindName("LanguageComboBox"));
+                Assert.IsType<CheckBox>(view.FindName("StartupToggle"));
+                Assert.IsType<CheckBox>(view.FindName("SilentStartupToggle"));
+                Assert.IsType<CheckBox>(view.FindName("TrayToggle"));
+
+                var generalNav = Assert.IsType<RadioButton>(view.FindName("GeneralNavItem"));
+                var shortcutsNav = Assert.IsType<RadioButton>(view.FindName("ShortcutsNavItem"));
+                var dataStorageNav = Assert.IsType<RadioButton>(view.FindName("DataStorageNavItem"));
+                var aboutNav = Assert.IsType<RadioButton>(view.FindName("AboutNavItem"));
+                var generalPage = Assert.IsType<ScrollViewer>(view.FindName("GeneralPage"));
+                var shortcutsPage = Assert.IsType<ScrollViewer>(view.FindName("ShortcutsPage"));
+                var dataStoragePage = Assert.IsType<ScrollViewer>(view.FindName("DataStoragePage"));
+                var aboutPage = Assert.IsType<Grid>(view.FindName("AboutPage"));
+                var settingsTitleIcon = Assert.IsType<Path>(view.FindName("SettingsTitleIcon"));
+                Assert.Same(app.FindResource("IconSettings"), settingsTitleIcon.Data);
+                Assert.IsType<TextBlock>(view.FindName("SettingsTitleText"));
+                var generalNavIcon = Assert.IsType<Path>(view.FindName("GeneralNavIcon"));
+                Assert.Same(app.FindResource("IconMonitor"), generalNavIcon.Data);
+                Assert.True(generalNav.IsChecked);
+                Assert.Equal(Visibility.Visible, generalPage.Visibility);
+                Assert.Equal(Visibility.Collapsed, shortcutsPage.Visibility);
+                Assert.Equal(Visibility.Collapsed, dataStoragePage.Visibility);
+                Assert.Equal(Visibility.Collapsed, aboutPage.Visibility);
+                Assert.Equal(ScrollBarVisibility.Auto, generalPage.VerticalScrollBarVisibility);
+                Assert.Same(app.FindResource("SettingsScrollViewerStyle"), generalPage.Style);
+                Assert.Same(app.FindResource("SettingsScrollViewerStyle"), shortcutsPage.Style);
+                Assert.Same(app.FindResource("SettingsScrollViewerStyle"), dataStoragePage.Style);
+                var scrollBarStyle = Assert.IsType<Style>(app.FindResource("SettingsScrollBarStyle"));
+                Assert.Equal(
+                    8d,
+                    scrollBarStyle.Setters
+                        .OfType<Setter>()
+                        .Single(setter => setter.Property == FrameworkElement.WidthProperty)
+                        .Value);
+                var generalPanel = Assert.IsType<StackPanel>(generalPage.Content);
+                var generalRows = generalPanel.Children.OfType<Grid>().ToArray();
+                Assert.Equal(5, generalRows.Length);
+                Assert.All(generalRows, row => Assert.Equal(48d, row.MinHeight));
+
+                shortcutsNav.IsChecked = true;
+                Assert.False(generalNav.IsChecked);
+                Assert.True(shortcutsNav.IsChecked);
+                Assert.Equal(Visibility.Collapsed, generalPage.Visibility);
+                Assert.Equal(Visibility.Visible, shortcutsPage.Visibility);
+                Assert.Equal(Visibility.Collapsed, dataStoragePage.Visibility);
+                Assert.Equal(Visibility.Collapsed, aboutPage.Visibility);
+                var shortcutsPanel = Assert.IsType<StackPanel>(shortcutsPage.Content);
+                var shortcutRow = Assert.IsType<Grid>(shortcutsPanel.Children[0]);
+                var shortcutButton = Assert.IsType<Button>(shortcutRow.Children.OfType<Button>().Single());
+                Assert.Same(view.FindName("ShortcutButton"), shortcutButton);
+
+                dataStorageNav.IsChecked = true;
+                Assert.False(generalNav.IsChecked);
+                Assert.False(shortcutsNav.IsChecked);
+                Assert.True(dataStorageNav.IsChecked);
+                Assert.Equal(Visibility.Collapsed, generalPage.Visibility);
+                Assert.Equal(Visibility.Collapsed, shortcutsPage.Visibility);
+                Assert.Equal(Visibility.Visible, dataStoragePage.Visibility);
+                Assert.Equal(Visibility.Collapsed, aboutPage.Visibility);
+                var storagePanel = Assert.IsType<StackPanel>(dataStoragePage.Content);
+                var historyRow = Assert.IsType<Grid>(storagePanel.Children[0]);
+                Assert.Contains(
+                    historyRow.Children.OfType<StackPanel>().Single().Children.OfType<TextBlock>(),
+                    text => text.Name == "HistoryCountText");
+                Assert.Single(historyRow.Children.OfType<Button>());
+                Assert.Equal(48d, historyRow.MinHeight);
+                Assert.Equal(4, storagePanel.Children.Count);
+                var homeFormatsSection = Assert.IsType<Grid>(storagePanel.Children[2]);
+                Assert.Same(view.FindName("HomeFormatsSection"), homeFormatsSection);
+                Assert.Equal(48d, homeFormatsSection.MinHeight);
+                var homeFormatsText = Assert.IsType<StackPanel>(homeFormatsSection.Children[0]);
+                var homeFormatsTitle = Assert.IsType<TextBlock>(homeFormatsText.Children[0]);
+                Assert.Same(view.FindName("HomeFormatsTitle"), homeFormatsTitle);
+                Assert.Same(app.FindResource("SettingsLabelTextStyle"), homeFormatsTitle.Style);
+                var formatHint = Assert.IsType<TextBlock>(homeFormatsText.Children[1]);
+                Assert.Same(view.FindName("FormatHintText"), formatHint);
+                var formatsCard = Assert.IsType<Border>(storagePanel.Children[3]);
+                Assert.Same(view.FindName("HomeFormatsCard"), formatsCard);
+                var formatsCardPanel = Assert.IsType<StackPanel>(formatsCard.Child);
+                var homeFormatsHeader = Assert.IsType<Grid>(formatsCardPanel.Children[0]);
+                Assert.Same(view.FindName("HomeFormatsHeader"), homeFormatsHeader);
+                Assert.Same(view.FindName("HomeFormatsDivider"), formatsCardPanel.Children[1]);
+                Assert.Same(view.FindName("FormatChipsPanel"), formatsCardPanel.Children[2]);
+                Assert.Same(view.FindName("FormatValidationText"), formatsCardPanel.Children[3]);
+
+                var homeFormatsCount = Assert.IsType<TextBlock>(view.FindName("HomeFormatsCountText"));
+                Assert.Equal(0, Grid.GetColumn(homeFormatsCount));
+                var formatButtonsPanel = Assert.IsType<StackPanel>(Assert.Single(homeFormatsHeader.Children.OfType<StackPanel>()));
+                Assert.Equal(1, Grid.GetColumn(formatButtonsPanel));
+
+                var resetFormatsButton = Assert.IsType<Button>(view.FindName("ResetFormatsButton"));
+                Assert.Same(app.FindResource("SettingsCompactButtonStyle"), resetFormatsButton.Style);
+                var resetContent = Assert.IsType<StackPanel>(resetFormatsButton.Content);
+                Assert.Same(view.FindName("ResetFormatsIcon"), resetContent.Children[0]);
+                Assert.Same(
+                    app.FindResource("SettingsCompactButtonIconStyle"),
+                    Assert.IsType<Path>(resetContent.Children[0]).Style);
+                Assert.IsType<TextBlock>(resetContent.Children[1]);
+                var saveFormatsButton = Assert.IsType<Button>(view.FindName("SaveFormatsButton"));
+                Assert.Same(app.FindResource("SettingsCompactPrimaryButtonStyle"), saveFormatsButton.Style);
+                var saveContent = Assert.IsType<StackPanel>(saveFormatsButton.Content);
+                Assert.Same(view.FindName("SaveFormatsIcon"), saveContent.Children[0]);
+                Assert.Same(
+                    app.FindResource("SettingsCompactButtonIconStyle"),
+                    Assert.IsType<Path>(saveContent.Children[0]).Style);
+                Assert.IsType<TextBlock>(saveContent.Children[1]);
+                var hintRuns = formatHint.Inlines.OfType<Run>().ToArray();
+                Assert.Equal(2, hintRuns.Length);
+                Assert.All(hintRuns, run =>
+                {
+                    Assert.Equal(DependencyProperty.UnsetValue, run.ReadLocalValue(TextElement.ForegroundProperty));
+                    Assert.Equal(FontWeights.Normal, run.FontWeight);
+                });
+
+                aboutNav.IsChecked = true;
+                Assert.True(aboutNav.IsChecked);
+                Assert.Equal(Visibility.Collapsed, generalPage.Visibility);
+                Assert.Equal(Visibility.Collapsed, shortcutsPage.Visibility);
+                Assert.Equal(Visibility.Collapsed, dataStoragePage.Visibility);
+                Assert.Equal(Visibility.Visible, aboutPage.Visibility);
+
+                generalNav.IsChecked = true;
+                Assert.True(generalNav.IsChecked);
+                Assert.Equal(Visibility.Visible, generalPage.Visibility);
+                Assert.Equal(Visibility.Collapsed, shortcutsPage.Visibility);
+                Assert.Equal(Visibility.Collapsed, dataStoragePage.Visibility);
+                Assert.Equal(Visibility.Collapsed, aboutPage.Visibility);
+
+                Assert.Equal(13d, GetFontSize("SettingsLabelTextStyle"));
+                Assert.Equal(12d, GetFontSize("SettingsPageTitleTextStyle"));
+                Assert.Equal(11d, GetFontSize("SettingsRowHintTextStyle"));
+                Assert.Equal(11d, GetFontSize("SettingsDetailTextStyle"));
+                Assert.Equal(13.5d, GetFontSize("SettingsNavItemStyle"));
+                double GetStyleHeight(string styleKey) => (double)Assert.IsType<Style>(app.FindResource(styleKey))
+                    .Setters
+                    .OfType<Setter>()
+                    .Single(setter => setter.Property == FrameworkElement.HeightProperty)
+                    .Value;
+                Assert.Equal(26d, GetStyleHeight("LanguageComboBoxStyle"));
+                Assert.Equal(28d, GetStyleHeight("ActionButtonStyle"));
+                Assert.Equal(28d, GetStyleHeight("SettingsSecondaryButtonStyle"));
+                Assert.Equal(28d, GetStyleHeight("SettingsPrimaryButtonStyle"));
+                Assert.Equal(24d, GetStyleHeight("SettingsCompactButtonStyle"));
+                Assert.Equal(24d, GetStyleHeight("SettingsCompactPrimaryButtonStyle"));
+                Assert.Equal(20d, GetStyleHeight("ToggleSwitchStyle"));
+
+                var primaryButtonStyle = Assert.IsType<Style>(app.FindResource("SettingsPrimaryButtonStyle"));
+                Assert.Equal(
+                    "SettingsAccentBrush",
+                    Assert.IsType<DynamicResourceExtension>(
+                        primaryButtonStyle.Setters
+                            .OfType<Setter>()
+                            .Single(setter => setter.Property == Control.BackgroundProperty)
+                            .Value).ResourceKey);
+                Assert.Equal(
+                    Colors.White,
+                    Assert.IsType<SolidColorBrush>(
+                        primaryButtonStyle.Setters
+                            .OfType<Setter>()
+                            .Single(setter => setter.Property == Control.ForegroundProperty)
+                            .Value).Color);
+
+                var pageTitleStyle = Assert.IsType<Style>(app.FindResource("SettingsPageTitleTextStyle"));
+                Assert.Equal(
+                    FontWeights.Bold,
+                    pageTitleStyle.Setters
+                        .OfType<Setter>()
+                        .Single(setter => setter.Property == TextBlock.FontWeightProperty)
+                        .Value);
+                var groupTitleStyle = Assert.IsType<Style>(app.FindResource("SettingsGroupTitleTextStyle"));
+                Assert.Same(pageTitleStyle, groupTitleStyle.BasedOn);
+                Assert.Equal(
+                    "SettingsAccentBrush",
+                    Assert.IsType<DynamicResourceExtension>(
+                        groupTitleStyle.Setters
+                            .OfType<Setter>()
+                            .Single(setter => setter.Property == TextBlock.ForegroundProperty)
+                            .Value).ResourceKey);
+
+                var closeRequested = 0;
+                var minimizeRequested = 0;
+                view.CloseRequested += (_, _) => closeRequested++;
+                view.MinimizeRequested += (_, _) => minimizeRequested++;
+                Assert.IsAssignableFrom<Button>(view.FindName("SettingsCloseButton"))
+                    .RaiseEvent(new RoutedEventArgs(Button.ClickEvent));
+                Assert.Equal(1, closeRequested);
+                Assert.IsAssignableFrom<Button>(view.FindName("SettingsMinimizeButton"))
+                    .RaiseEvent(new RoutedEventArgs(Button.ClickEvent));
+                Assert.Equal(1, minimizeRequested);
+                Assert.Null(view.FindName("BackToPickerButton"));
+                var settingsTitleBar = Assert.IsType<Border>(view.FindName("SettingsTitleBar"));
+                Assert.IsType<Grid>(settingsTitleBar.Child);
 
                 var actionStyle = Assert.IsType<Style>(app.FindResource("ActionButtonStyle"));
                 var templateSetter = actionStyle.Setters
@@ -239,7 +443,7 @@ public class ProjectSmokeTests
                     .Single(setter => setter.Property == Control.TemplateProperty);
                 var template = Assert.IsType<ControlTemplate>(templateSetter.Value);
                 var chrome = Assert.IsType<Border>(template.LoadContent());
-                Assert.Equal(new CornerRadius(14), chrome.CornerRadius);
+                Assert.Equal(new CornerRadius(6), chrome.CornerRadius);
             }
             catch (Exception exception)
             {

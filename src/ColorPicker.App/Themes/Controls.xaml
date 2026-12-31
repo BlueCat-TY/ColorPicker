@@ -251,26 +251,33 @@
     </Style>
 
     <Style x:Key="ToggleSwitchStyle" TargetType="{x:Type CheckBox}">
-        <Setter Property="Width" Value="38" />
-        <Setter Property="Height" Value="22" />
+        <Setter Property="Width" Value="34" />
+        <Setter Property="Height" Value="20" />
         <Setter Property="Cursor" Value="Hand" />
         <Setter Property="FocusVisualStyle" Value="{x:Null}" />
         <Setter Property="Template">
             <Setter.Value>
                 <ControlTemplate TargetType="{x:Type CheckBox}">
-                    <Grid Width="38" Height="22" Background="Transparent">
+                    <Grid Width="34" Height="20" Background="Transparent">
                         <Border x:Name="Track"
-                                CornerRadius="11"
-                                Background="{DynamicResource SoftBrush}"
-                                BorderBrush="{DynamicResource SettingsControlBorderBrush}"
+                                CornerRadius="10"
+                                Background="{DynamicResource SettingsSwitchOffBrush}"
+                                BorderBrush="{DynamicResource SettingsSwitchOffBrush}"
                                 BorderThickness="1" />
                         <Ellipse x:Name="Thumb"
-                                 Width="16"
-                                 Height="16"
+                                 Width="14"
+                                 Height="14"
                                  Margin="2,0,0,0"
                                  HorizontalAlignment="Left"
                                  VerticalAlignment="Center"
-                                 Fill="{DynamicResource SettingsMutedBrush}">
+                                 Fill="{DynamicResource ToggleKnobOffBrush}">
+                            <Ellipse.Effect>
+                                <DropShadowEffect Color="#000000"
+                                                  BlurRadius="3"
+                                                  ShadowDepth="1"
+                                                  Direction="270"
+                                                  Opacity="0.18" />
+                            </Ellipse.Effect>
                             <Ellipse.RenderTransform>
                                 <TranslateTransform x:Name="ThumbTranslate" X="0" />
                             </Ellipse.RenderTransform>
@@ -280,7 +287,7 @@
                         <Storyboard x:Key="CheckOnStoryboard">
                             <DoubleAnimation Storyboard.TargetName="ThumbTranslate"
                                              Storyboard.TargetProperty="X"
-                                             To="16" Duration="0:0:0.18">
+                                             To="15" Duration="0:0:0.18">
                                 <DoubleAnimation.EasingFunction>
                                     <CubicEase EasingMode="EaseOut" />
                                 </DoubleAnimation.EasingFunction>
@@ -298,8 +305,8 @@
                     </ControlTemplate.Resources>
                     <ControlTemplate.Triggers>
                         <Trigger Property="IsChecked" Value="True">
-                            <Setter TargetName="Track" Property="Background" Value="{DynamicResource SettingsAccentBrush}" />
-                            <Setter TargetName="Track" Property="BorderBrush" Value="{DynamicResource SettingsAccentBrush}" />
+                            <Setter TargetName="Track" Property="Background" Value="{DynamicResource SettingsSwitchOnBrush}" />
+                            <Setter TargetName="Track" Property="BorderBrush" Value="{DynamicResource SettingsSwitchOnBrush}" />
                             <Setter TargetName="Thumb" Property="Fill" Value="{DynamicResource ToggleKnobOnBrush}" />
                             <Trigger.EnterActions>
                                 <BeginStoryboard Storyboard="{StaticResource CheckOnStoryboard}" />
@@ -369,20 +376,26 @@
                             Background="{DynamicResource ControlSurfaceBrush}"
                             BorderBrush="{DynamicResource SettingsControlBorderBrush}"
                             BorderThickness="1"
-                            CornerRadius="8">
-                        <Path x:Name="Arrow"
+                            CornerRadius="7">
+                        <Grid Width="16"
+                              Height="16"
                               HorizontalAlignment="Right"
                               VerticalAlignment="Center"
-                              Margin="0,0,10,0"
-                              Width="10"
-                              Height="10"
-                              Data="M 0 2 L 4 6 L 8 2"
-                              Stroke="{DynamicResource SettingsMutedBrush}"
-                              StrokeThickness="1.5"
-                              StrokeStartLineCap="Round"
-                              StrokeEndLineCap="Round"
-                              StrokeLineJoin="Round"
-                              Stretch="Uniform" />
+                              Margin="0,0,6,0">
+                            <Border x:Name="ArrowBadge"
+                                    CornerRadius="4"
+                                    Background="{DynamicResource SettingsDropdownBadgeBrush}" />
+                            <Path x:Name="Arrow"
+                                  Width="7"
+                                  Height="10"
+                                  Data="M 0 3 L 4 0 L 8 3 M 0 8 L 4 11 L 8 8"
+                                  Stroke="#FFFFFF"
+                                  StrokeThickness="1.6"
+                                  StrokeStartLineCap="Round"
+                                  StrokeEndLineCap="Round"
+                                  StrokeLineJoin="Round"
+                                  Stretch="Uniform" />
+                        </Grid>
                     </Border>
                     <ControlTemplate.Triggers>
                         <Trigger Property="IsMouseOver" Value="True">
@@ -398,9 +411,9 @@
     </Style>
 
     <Style x:Key="LanguageComboBoxItemStyle" TargetType="{x:Type ComboBoxItem}">
-        <Setter Property="Padding" Value="10,6" />
-        <Setter Property="Foreground" Value="{DynamicResource TextBrush}" />
-        <Setter Property="FontSize" Value="12" />
+        <Setter Property="Padding" Value="8,5" />
+        <Setter Property="Foreground" Value="{DynamicResource SettingsTextBrush}" />
+        <Setter Property="FontSize" Value="13" />
         <Setter Property="Cursor" Value="Hand" />
         <Setter Property="FocusVisualStyle" Value="{x:Null}" />
         <Setter Property="Template">
@@ -414,7 +427,7 @@
                     </Border>
                     <ControlTemplate.Triggers>
                         <Trigger Property="IsHighlighted" Value="True">
-                            <Setter TargetName="ItemBorder" Property="Background" Value="{DynamicResource SegmentGroupBackgroundBrush}" />
+                            <Setter TargetName="ItemBorder" Property="Background" Value="{DynamicResource SettingsNavHoverBrush}" />
                         </Trigger>
                         <Trigger Property="IsSelected" Value="True">
                             <Setter Property="Foreground" Value="{DynamicResource SettingsAccentBrush}" />
@@ -427,9 +440,9 @@
     </Style>
 
     <Style x:Key="LanguageComboBoxStyle" TargetType="{x:Type ComboBox}">
-        <Setter Property="Height" Value="28" />
-        <Setter Property="FontSize" Value="12" />
-        <Setter Property="Foreground" Value="{DynamicResource TextBrush}" />
+        <Setter Property="Height" Value="26" />
+        <Setter Property="FontSize" Value="13" />
+        <Setter Property="Foreground" Value="{DynamicResource SettingsTextBrush}" />
         <Setter Property="Background" Value="{DynamicResource ControlSurfaceBrush}" />
         <Setter Property="BorderBrush" Value="{DynamicResource SettingsControlBorderBrush}" />
         <Setter Property="BorderThickness" Value="1" />
@@ -458,13 +471,13 @@
                                Focusable="False"
                                PopupAnimation="Fade">
                             <Border x:Name="DropDownBorder"
-                                    Margin="0,4,0,0"
+                                    Margin="0,3,0,0"
                                     MinWidth="{TemplateBinding ActualWidth}"
                                     MaxHeight="{TemplateBinding MaxDropDownHeight}"
                                     Background="{DynamicResource ControlSurfaceBrush}"
                                     BorderBrush="{DynamicResource SettingsControlBorderBrush}"
                                     BorderThickness="1"
-                                    CornerRadius="8"
+                                    CornerRadius="7"
                                     Effect="{DynamicResource SegmentSelectedShadowEffect}">
                                 <ScrollViewer Margin="2" SnapsToDevicePixels="True">
                                     <ItemsPresenter KeyboardNavigation.DirectionalNavigation="Contained" />
@@ -514,12 +527,12 @@
 
     <Style x:Key="ActionButtonStyle" TargetType="{x:Type Button}">
         <Setter Property="Height" Value="28" />
-        <Setter Property="Foreground" Value="{DynamicResource TextBrush}" />
+        <Setter Property="Foreground" Value="{DynamicResource SettingsTextBrush}" />
         <Setter Property="Background" Value="{DynamicResource ControlSurfaceBrush}" />
         <Setter Property="BorderBrush" Value="{DynamicResource SettingsControlBorderBrush}" />
         <Setter Property="BorderThickness" Value="1" />
-        <Setter Property="Padding" Value="12,0" />
-        <Setter Property="FontSize" Value="11.5" />
+        <Setter Property="Padding" Value="10,0" />
+        <Setter Property="FontSize" Value="13" />
         <Setter Property="FontWeight" Value="SemiBold" />
         <Setter Property="Cursor" Value="Hand" />
         <Setter Property="FocusVisualStyle" Value="{x:Null}" />
@@ -530,7 +543,7 @@
                             Background="{TemplateBinding Background}"
                             BorderBrush="{TemplateBinding BorderBrush}"
                             BorderThickness="{TemplateBinding BorderThickness}"
-                            CornerRadius="14"
+                            CornerRadius="6"
                             Padding="{TemplateBinding Padding}">
                         <ContentPresenter HorizontalAlignment="Center" VerticalAlignment="Center" />
                     </Border>
@@ -592,7 +605,7 @@
     </Style>
 
     <Style x:Key="SettingsLabelTextStyle" TargetType="{x:Type TextBlock}">
-        <Setter Property="Foreground" Value="{DynamicResource TextBrush}" />
+        <Setter Property="Foreground" Value="{DynamicResource SettingsTextBrush}" />
         <Setter Property="FontSize" Value="13" />
         <Setter Property="FontWeight" Value="Normal" />
     </Style>
@@ -612,8 +625,8 @@
 
     <Style x:Key="SettingsDetailTextStyle" TargetType="{x:Type TextBlock}">
         <Setter Property="Foreground" Value="{DynamicResource SettingsMutedBrush}" />
-        <Setter Property="FontSize" Value="10.5" />
-        <Setter Property="Margin" Value="0,4,0,0" />
+        <Setter Property="FontSize" Value="11" />
+        <Setter Property="Margin" Value="0,1,0,0" />
     </Style>
 
     <Style x:Key="SettingsCardStyle" TargetType="{x:Type Border}">
@@ -626,21 +639,328 @@
 
     <Style x:Key="SettingsCardDividerStyle" TargetType="{x:Type Border}">
         <Setter Property="Height" Value="1" />
-        <Setter Property="Margin" Value="35,0,12,0" />
+        <Setter Property="Margin" Value="20,0" />
         <Setter Property="Background" Value="{DynamicResource SettingsCardDividerBrush}" />
         <Setter Property="IsHitTestVisible" Value="False" />
         <Setter Property="SnapsToDevicePixels" Value="True" />
     </Style>
 
+    <Style x:Key="SettingsNavItemStyle" TargetType="{x:Type RadioButton}">
+        <Setter Property="Height" Value="34" />
+        <Setter Property="Margin" Value="8,2" />
+        <Setter Property="Padding" Value="18,0" />
+        <Setter Property="Background" Value="Transparent" />
+        <Setter Property="Foreground" Value="{DynamicResource SettingsNavTextBrush}" />
+        <Setter Property="FontSize" Value="13.5" />
+        <Setter Property="FontWeight" Value="Normal" />
+        <Setter Property="Cursor" Value="Hand" />
+        <Setter Property="FocusVisualStyle" Value="{x:Null}" />
+        <Setter Property="SnapsToDevicePixels" Value="True" />
+        <Setter Property="Template">
+            <Setter.Value>
+                <ControlTemplate TargetType="{x:Type RadioButton}">
+                    <Border x:Name="Chrome"
+                            Background="{TemplateBinding Background}"
+                            CornerRadius="17"
+                            Padding="{TemplateBinding Padding}">
+                        <ContentPresenter VerticalAlignment="Center"
+                                          HorizontalAlignment="Left" />
+                    </Border>
+                    <ControlTemplate.Triggers>
+                        <Trigger Property="IsMouseOver" Value="True">
+                            <Setter TargetName="Chrome" Property="Background" Value="{DynamicResource SettingsNavHoverBrush}" />
+                            <Setter Property="Foreground" Value="{DynamicResource SettingsTextBrush}" />
+                        </Trigger>
+                        <Trigger Property="IsChecked" Value="True">
+                            <Setter TargetName="Chrome" Property="Background" Value="{DynamicResource SettingsNavSelectedBrush}" />
+                            <Setter Property="Foreground" Value="{DynamicResource SettingsNavSelectedTextBrush}" />
+                        </Trigger>
+                        <Trigger Property="IsEnabled" Value="False">
+                            <Setter Property="Opacity" Value="0.45" />
+                        </Trigger>
+                    </ControlTemplate.Triggers>
+                </ControlTemplate>
+            </Setter.Value>
+        </Setter>
+    </Style>
+
+    <Style x:Key="SettingsNavIconStyle" TargetType="{x:Type Path}">
+        <Setter Property="Width" Value="16" />
+        <Setter Property="Height" Value="16" />
+        <Setter Property="StrokeThickness" Value="1.5" />
+        <Setter Property="StrokeStartLineCap" Value="Round" />
+        <Setter Property="StrokeEndLineCap" Value="Round" />
+        <Setter Property="StrokeLineJoin" Value="Round" />
+        <Setter Property="Stretch" Value="Uniform" />
+        <Setter Property="VerticalAlignment" Value="Center" />
+        <Setter Property="Margin" Value="0,0,8,0" />
+    </Style>
+
+    <Style x:Key="SettingsPageTitleTextStyle" TargetType="{x:Type TextBlock}">
+        <Setter Property="Foreground" Value="{DynamicResource SettingsTextBrush}" />
+        <Setter Property="FontSize" Value="12" />
+        <Setter Property="FontWeight" Value="Bold" />
+    </Style>
+
+    <Style x:Key="SettingsGroupTitleTextStyle" TargetType="{x:Type TextBlock}" BasedOn="{StaticResource SettingsPageTitleTextStyle}">
+        <Setter Property="Foreground" Value="{DynamicResource SettingsAccentBrush}" />
+    </Style>
+
+    <Style x:Key="SettingsRowDividerStyle" TargetType="{x:Type Border}">
+        <Setter Property="Height" Value="1" />
+        <Setter Property="Background" Value="{DynamicResource SettingsDividerBrush}" />
+        <Setter Property="IsHitTestVisible" Value="False" />
+        <Setter Property="SnapsToDevicePixels" Value="True" />
+    </Style>
+
+    <Style x:Key="SettingsRowHintTextStyle" TargetType="{x:Type TextBlock}">
+        <Setter Property="Foreground" Value="{DynamicResource SettingsMutedBrush}" />
+        <Setter Property="FontSize" Value="11" />
+        <Setter Property="Margin" Value="0,1,0,0" />
+        <Setter Property="TextWrapping" Value="Wrap" />
+    </Style>
+
+    <Style x:Key="SettingsSecondaryButtonStyle" TargetType="{x:Type Button}">
+        <Setter Property="MinWidth" Value="58" />
+        <Setter Property="Height" Value="28" />
+        <Setter Property="Padding" Value="12,0" />
+        <Setter Property="Foreground" Value="{DynamicResource SettingsTextBrush}" />
+        <Setter Property="Background" Value="{DynamicResource SettingsButtonBackgroundBrush}" />
+        <Setter Property="BorderThickness" Value="0" />
+        <Setter Property="FontSize" Value="13" />
+        <Setter Property="FontWeight" Value="Normal" />
+        <Setter Property="Cursor" Value="Hand" />
+        <Setter Property="FocusVisualStyle" Value="{x:Null}" />
+        <Setter Property="Template">
+            <Setter.Value>
+                <ControlTemplate TargetType="{x:Type Button}">
+                    <Border x:Name="Chrome"
+                            Background="{TemplateBinding Background}"
+                            CornerRadius="6"
+                            Padding="{TemplateBinding Padding}">
+                        <ContentPresenter HorizontalAlignment="Center" VerticalAlignment="Center" />
+                    </Border>
+                    <ControlTemplate.Triggers>
+                        <Trigger Property="IsMouseOver" Value="True">
+                            <Setter TargetName="Chrome" Property="Background" Value="{DynamicResource SettingsButtonHoverBrush}" />
+                        </Trigger>
+                        <Trigger Property="IsPressed" Value="True">
+                            <Setter TargetName="Chrome" Property="Background" Value="{DynamicResource SettingsButtonHoverBrush}" />
+                        </Trigger>
+                        <Trigger Property="IsEnabled" Value="False">
+                            <Setter Property="Opacity" Value="0.45" />
+                        </Trigger>
+                    </ControlTemplate.Triggers>
+                </ControlTemplate>
+            </Setter.Value>
+        </Setter>
+    </Style>
+
+    <Style x:Key="SettingsButtonIconStyle" TargetType="{x:Type Path}">
+        <Setter Property="Width" Value="11" />
+        <Setter Property="Height" Value="11" />
+        <Setter Property="Stroke" Value="{Binding Foreground, RelativeSource={RelativeSource AncestorType=Button}}" />
+        <Setter Property="StrokeThickness" Value="1.5" />
+        <Setter Property="StrokeStartLineCap" Value="Round" />
+        <Setter Property="StrokeEndLineCap" Value="Round" />
+        <Setter Property="StrokeLineJoin" Value="Round" />
+        <Setter Property="Stretch" Value="Uniform" />
+        <Setter Property="VerticalAlignment" Value="Center" />
+        <Setter Property="Margin" Value="0,0,5,0" />
+    </Style>
+
+    <Style x:Key="SettingsPrimaryButtonStyle" TargetType="{x:Type Button}">
+        <Setter Property="MinWidth" Value="58" />
+        <Setter Property="Height" Value="28" />
+        <Setter Property="Padding" Value="12,0" />
+        <Setter Property="Foreground" Value="#FFFFFF" />
+        <Setter Property="Background" Value="{DynamicResource SettingsAccentBrush}" />
+        <Setter Property="BorderThickness" Value="0" />
+        <Setter Property="FontSize" Value="13" />
+        <Setter Property="FontWeight" Value="Normal" />
+        <Setter Property="Cursor" Value="Hand" />
+        <Setter Property="FocusVisualStyle" Value="{x:Null}" />
+        <Setter Property="Template">
+            <Setter.Value>
+                <ControlTemplate TargetType="{x:Type Button}">
+                    <Border x:Name="Chrome"
+                            Background="{TemplateBinding Background}"
+                            CornerRadius="6"
+                            Padding="{TemplateBinding Padding}">
+                        <ContentPresenter HorizontalAlignment="Center" VerticalAlignment="Center" />
+                    </Border>
+                    <ControlTemplate.Triggers>
+                        <Trigger Property="IsMouseOver" Value="True">
+                            <Setter TargetName="Chrome" Property="Background" Value="{DynamicResource SettingsAccentHoverBrush}" />
+                        </Trigger>
+                        <Trigger Property="IsPressed" Value="True">
+                            <Setter TargetName="Chrome" Property="Background" Value="{DynamicResource SettingsAccentHoverBrush}" />
+                        </Trigger>
+                        <Trigger Property="IsEnabled" Value="False">
+                            <Setter Property="Opacity" Value="0.45" />
+                        </Trigger>
+                    </ControlTemplate.Triggers>
+                </ControlTemplate>
+            </Setter.Value>
+        </Setter>
+    </Style>
+
+    <Style x:Key="SettingsCompactButtonStyle" TargetType="{x:Type Button}" BasedOn="{StaticResource SettingsSecondaryButtonStyle}">
+        <Setter Property="MinWidth" Value="0" />
+        <Setter Property="Height" Value="24" />
+        <Setter Property="Padding" Value="8,0" />
+        <Setter Property="FontSize" Value="12" />
+    </Style>
+
+    <Style x:Key="SettingsCompactPrimaryButtonStyle" TargetType="{x:Type Button}" BasedOn="{StaticResource SettingsPrimaryButtonStyle}">
+        <Setter Property="MinWidth" Value="0" />
+        <Setter Property="Height" Value="24" />
+        <Setter Property="Padding" Value="8,0" />
+        <Setter Property="FontSize" Value="12" />
+    </Style>
+
+    <Style x:Key="SettingsCompactButtonIconStyle" TargetType="{x:Type Path}" BasedOn="{StaticResource SettingsButtonIconStyle}">
+        <Setter Property="Width" Value="10" />
+        <Setter Property="Height" Value="10" />
+        <Setter Property="Margin" Value="0,0,4,0" />
+    </Style>
+
+    <Style x:Key="SettingsScrollBarStyle" TargetType="{x:Type ScrollBar}">
+        <Setter Property="Width" Value="8" />
+        <Setter Property="MinWidth" Value="8" />
+        <Setter Property="Background" Value="Transparent" />
+        <Setter Property="Template">
+            <Setter.Value>
+                <ControlTemplate TargetType="{x:Type ScrollBar}">
+                    <Grid Background="{TemplateBinding Background}" SnapsToDevicePixels="True">
+                        <Track x:Name="PART_Track"
+                               Orientation="{TemplateBinding Orientation}"
+                               IsDirectionReversed="True">
+                            <Track.DecreaseRepeatButton>
+                                <RepeatButton x:Name="DecreaseButton"
+                                              Command="{x:Static ScrollBar.PageUpCommand}"
+                                              Opacity="0"
+                                              Focusable="False" />
+                            </Track.DecreaseRepeatButton>
+                            <Track.Thumb>
+                                <Thumb>
+                                    <Thumb.Template>
+                                        <ControlTemplate TargetType="{x:Type Thumb}">
+                                            <Border x:Name="ThumbChrome"
+                                                    Margin="1"
+                                                    CornerRadius="3"
+                                                    Background="{DynamicResource SettingsScrollThumbBrush}" />
+                                            <ControlTemplate.Triggers>
+                                                <Trigger Property="IsMouseOver" Value="True">
+                                                    <Setter TargetName="ThumbChrome" Property="Background" Value="{DynamicResource SettingsScrollThumbHoverBrush}" />
+                                                </Trigger>
+                                                <Trigger Property="IsDragging" Value="True">
+                                                    <Setter TargetName="ThumbChrome" Property="Background" Value="{DynamicResource SettingsScrollThumbHoverBrush}" />
+                                                </Trigger>
+                                            </ControlTemplate.Triggers>
+                                        </ControlTemplate>
+                                    </Thumb.Template>
+                                </Thumb>
+                            </Track.Thumb>
+                            <Track.IncreaseRepeatButton>
+                                <RepeatButton x:Name="IncreaseButton"
+                                              Command="{x:Static ScrollBar.PageDownCommand}"
+                                              Opacity="0"
+                                              Focusable="False" />
+                            </Track.IncreaseRepeatButton>
+                        </Track>
+                    </Grid>
+                    <ControlTemplate.Triggers>
+                        <Trigger Property="Orientation" Value="Horizontal">
+                            <Setter TargetName="PART_Track" Property="IsDirectionReversed" Value="False" />
+                            <Setter TargetName="DecreaseButton" Property="Command" Value="{x:Static ScrollBar.PageLeftCommand}" />
+                            <Setter TargetName="IncreaseButton" Property="Command" Value="{x:Static ScrollBar.PageRightCommand}" />
+                        </Trigger>
+                    </ControlTemplate.Triggers>
+                </ControlTemplate>
+            </Setter.Value>
+        </Setter>
+        <Style.Triggers>
+            <Trigger Property="Orientation" Value="Horizontal">
+                <Setter Property="Width" Value="Auto" />
+                <Setter Property="MinWidth" Value="0" />
+                <Setter Property="Height" Value="8" />
+                <Setter Property="MinHeight" Value="8" />
+            </Trigger>
+        </Style.Triggers>
+    </Style>
+
+    <Style x:Key="SettingsScrollViewerStyle" TargetType="{x:Type ScrollViewer}">
+        <Setter Property="VerticalScrollBarVisibility" Value="Auto" />
+        <Setter Property="HorizontalScrollBarVisibility" Value="Disabled" />
+        <Setter Property="Template">
+            <Setter.Value>
+                <ControlTemplate TargetType="{x:Type ScrollViewer}">
+                    <Grid Background="{TemplateBinding Background}">
+                        <Grid.ColumnDefinitions>
+                            <ColumnDefinition Width="*" />
+                            <ColumnDefinition Width="Auto" />
+                        </Grid.ColumnDefinitions>
+                        <Grid.RowDefinitions>
+                            <RowDefinition Height="*" />
+                            <RowDefinition Height="Auto" />
+                        </Grid.RowDefinitions>
+                        <ScrollContentPresenter x:Name="PART_ScrollContentPresenter"
+                                                Grid.Row="0"
+                                                Grid.Column="0"
+                                                Margin="{TemplateBinding Padding}"
+                                                Content="{TemplateBinding Content}"
+                                                ContentTemplate="{TemplateBinding ContentTemplate}"
+                                                CanContentScroll="{TemplateBinding CanContentScroll}" />
+                        <ScrollBar x:Name="PART_VerticalScrollBar"
+                                   Grid.Row="0"
+                                   Grid.Column="1"
+                                   Style="{StaticResource SettingsScrollBarStyle}"
+                                   Orientation="Vertical"
+                                   Minimum="0"
+                                   Maximum="{TemplateBinding ScrollableHeight}"
+                                   ViewportSize="{TemplateBinding ViewportHeight}"
+                                   Value="{TemplateBinding VerticalOffset}"
+                                   Visibility="{TemplateBinding ComputedVerticalScrollBarVisibility}" />
+                        <ScrollBar x:Name="PART_HorizontalScrollBar"
+                                   Grid.Row="1"
+                                   Grid.Column="0"
+                                   Style="{StaticResource SettingsScrollBarStyle}"
+                                   Orientation="Horizontal"
+                                   Minimum="0"
+                                   Maximum="{TemplateBinding ScrollableWidth}"
+                                   ViewportSize="{TemplateBinding ViewportWidth}"
+                                   Value="{TemplateBinding HorizontalOffset}"
+                                   Visibility="{TemplateBinding ComputedHorizontalScrollBarVisibility}" />
+                    </Grid>
+                </ControlTemplate>
+            </Setter.Value>
+        </Setter>
+    </Style>
+
+    <Style x:Key="SettingsFooterLinkStyle" TargetType="{x:Type Button}" BasedOn="{StaticResource LinkButtonStyle}">
+        <Setter Property="FontSize" Value="12" />
+        <Setter Property="FontWeight" Value="Normal" />
+        <Setter Property="Padding" Value="0,1" />
+    </Style>
+
+    <Style x:Key="SettingsCopyrightTextStyle" TargetType="{x:Type TextBlock}">
+        <Setter Property="Foreground" Value="{DynamicResource SettingsMutedBrush}" />
+        <Setter Property="FontSize" Value="11" />
+        <Setter Property="FontWeight" Value="Normal" />
+        <Setter Property="TextAlignment" Value="Center" />
+        <Setter Property="TextWrapping" Value="Wrap" />
+    </Style>
+
     <Style x:Key="FormatChipStyle" TargetType="{x:Type ToggleButton}">
-        <Setter Property="Height" Value="26" />
-        <Setter Property="MinWidth" Value="44" />
-        <Setter Property="Padding" Value="11,0" />
+        <Setter Property="Height" Value="22" />
+        <Setter Property="MinWidth" Value="40" />
+        <Setter Property="Padding" Value="8,0" />
         <Setter Property="Foreground" Value="{DynamicResource SettingsMutedBrush}" />
         <Setter Property="Background" Value="Transparent" />
         <Setter Property="BorderBrush" Value="{DynamicResource SettingsControlBorderBrush}" />
         <Setter Property="BorderThickness" Value="1" />
-        <Setter Property="FontSize" Value="11.5" />
+        <Setter Property="FontSize" Value="11" />
         <Setter Property="FontWeight" Value="SemiBold" />
         <Setter Property="Cursor" Value="Hand" />
         <Setter Property="FocusVisualStyle" Value="{x:Null}" />
@@ -651,7 +971,7 @@
                             Background="{TemplateBinding Background}"
                             BorderBrush="{TemplateBinding BorderBrush}"
                             BorderThickness="{TemplateBinding BorderThickness}"
-                            CornerRadius="13"
+                            CornerRadius="11"
                             Padding="{TemplateBinding Padding}">
                         <ContentPresenter HorizontalAlignment="Center" VerticalAlignment="Center" />
                     </Border>
@@ -675,9 +995,9 @@
     </Style>
 
     <Style x:Key="FormatActionButtonStyle" TargetType="{x:Type controls:IconButton}">
-        <Setter Property="Width" Value="24" />
-        <Setter Property="Height" Value="24" />
-        <Setter Property="IconSize" Value="12" />
+        <Setter Property="Width" Value="22" />
+        <Setter Property="Height" Value="22" />
+        <Setter Property="IconSize" Value="11" />
         <Setter Property="Background" Value="Transparent" />
         <Setter Property="Foreground" Value="{DynamicResource TitleBarIconBrush}" />
         <Setter Property="BorderBrush" Value="{DynamicResource SettingsCardBorderBrush}" />
@@ -692,7 +1012,7 @@
                             Background="{TemplateBinding Background}"
                             BorderBrush="{TemplateBinding BorderBrush}"
                             BorderThickness="{TemplateBinding BorderThickness}"
-                            CornerRadius="6">
+                            CornerRadius="5">
                         <Path x:Name="Glyph"
                               Width="{TemplateBinding IconSize}"
                               Height="{TemplateBinding IconSize}"
@@ -763,9 +1083,9 @@
     </Style>
 
     <Style x:Key="FormatAddInputStyle" TargetType="{x:Type TextBox}">
-        <Setter Property="Height" Value="24" />
-        <Setter Property="Padding" Value="10,0,18,0" />
-        <Setter Property="FontSize" Value="11.5" />
+        <Setter Property="Height" Value="22" />
+        <Setter Property="Padding" Value="8,0,14,0" />
+        <Setter Property="FontSize" Value="12" />
         <Setter Property="Foreground" Value="{DynamicResource TextBrush}" />
         <Setter Property="TextAlignment" Value="Left" />
         <Setter Property="Background" Value="Transparent" />
@@ -781,7 +1101,7 @@
                             Background="{TemplateBinding Background}"
                             BorderBrush="{TemplateBinding BorderBrush}"
                             BorderThickness="{TemplateBinding BorderThickness}"
-                            CornerRadius="12">
+                            CornerRadius="11">
                         <ScrollViewer x:Name="PART_ContentHost"
                                       Focusable="False"
                                       HorizontalScrollBarVisibility="Hidden"

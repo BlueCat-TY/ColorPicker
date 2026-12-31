@@ -36,16 +36,34 @@
     <SolidColorBrush x:Key="PreviewActionForegroundBrush" Color="#1E2923" />
     <SolidColorBrush x:Key="PreviewActionKbdBrush" Color="#12000000" />
     <SolidColorBrush x:Key="FormatsCardBrush" Color="#161616" />
-    <SolidColorBrush x:Key="SettingsAccentBrush" Color="#539EFF" />
-    <SolidColorBrush x:Key="SettingsAccentTintBrush" Color="#2E539EFF" />
-    <SolidColorBrush x:Key="SettingsDividerBrush" Color="#474747" />
-    <SolidColorBrush x:Key="SettingsCardBrush" Color="#2C2C2C" />
-    <SolidColorBrush x:Key="SettingsCardBorderBrush" Color="#3E3E3E" />
-    <SolidColorBrush x:Key="SettingsCardDividerBrush" Color="#383838" />
-    <SolidColorBrush x:Key="SettingsEmphasisBrush" Color="#067FD7" />
-    <SolidColorBrush x:Key="SettingsMutedBrush" Color="#ABABAB" />
-    <SolidColorBrush x:Key="SettingsControlBorderBrush" Color="#666666" />
-    <SolidColorBrush x:Key="ControlSurfaceBrush" Color="#383838" />
+    <SolidColorBrush x:Key="SettingsAccentBrush" Color="#0DA869" />
+    <SolidColorBrush x:Key="SettingsAccentTintBrush" Color="#260DA869" />
+    <SolidColorBrush x:Key="SettingsDropdownBadgeBrush" Color="#0DA869" />
+    <SolidColorBrush x:Key="SettingsDividerBrush" Color="#2E2E31" />
+    <SolidColorBrush x:Key="SettingsCardBrush" Color="#272729" />
+    <SolidColorBrush x:Key="SettingsCardBorderBrush" Color="#343437" />
+    <SolidColorBrush x:Key="SettingsCardDividerBrush" Color="#313134" />
+    <SolidColorBrush x:Key="SettingsEmphasisBrush" Color="#4DAAF0" />
+    <SolidColorBrush x:Key="SettingsTextBrush" Color="#E1E1E5" />
+    <SolidColorBrush x:Key="SettingsMutedBrush" Color="#96969C" />
+    <SolidColorBrush x:Key="SettingsControlBorderBrush" Color="#3F3F43" />
+    <SolidColorBrush x:Key="ControlSurfaceBrush" Color="#262628" />
+    <SolidColorBrush x:Key="SettingsSidebarBrush" Color="#2F2F30" />
+    <SolidColorBrush x:Key="SettingsNavTextBrush" Color="#D2D2D6" />
+    <SolidColorBrush x:Key="SettingsNavHoverBrush" Color="#3A3A3C" />
+    <SolidColorBrush x:Key="SettingsNavSelectedBrush" Color="#0DA869" />
+    <SolidColorBrush x:Key="SettingsNavSelectedTextBrush" Color="#FFFFFF" />
+    <SolidColorBrush x:Key="SettingsSwitchOffBrush" Color="#343436" />
+    <SolidColorBrush x:Key="ToggleKnobOffBrush" Color="#FFFFFF" />
+    <SolidColorBrush x:Key="SettingsButtonBackgroundBrush" Color="#2C2C2E" />
+    <SolidColorBrush x:Key="SettingsButtonHoverBrush" Color="#38383B" />
+    <SolidColorBrush x:Key="SettingsAccentHoverBrush" Color="#0B8F5A" />
+    <SolidColorBrush x:Key="SettingsScrollThumbBrush" Color="#4E4E53" />
+    <SolidColorBrush x:Key="SettingsScrollThumbHoverBrush" Color="#6A6A72" />
+    <LinearGradientBrush x:Key="SettingsSwitchOnBrush" StartPoint="0,0" EndPoint="0,1">
+        <GradientStop Offset="0" Color="#0AC97A" />
+        <GradientStop Offset="1" Color="#00A361" />
+    </LinearGradientBrush>
     <SolidColorBrush x:Key="IconHoverBrush" Color="#17FFFFFF" />
     <SolidColorBrush x:Key="PreviewButtonBackgroundBrush" Color="#EDFFFFFF" />
     <SolidColorBrush x:Key="PreviewButtonBorderBrush" Color="#9CFFFFFF" />
@@ -70,7 +88,7 @@
         <GradientStop Offset="1" Color="#111111" />
     </LinearGradientBrush>
 
-    <SolidColorBrush x:Key="SettingsBackgroundBrush" Color="#242424" />
+    <SolidColorBrush x:Key="SettingsBackgroundBrush" Color="#1E1E1F" />
 
     <SolidColorBrush x:Key="GlassSurfaceBrush" Color="#22FFFFFF" />
     <SolidColorBrush x:Key="GlassSelectedFillBrush" Color="#33FFFFFF" />

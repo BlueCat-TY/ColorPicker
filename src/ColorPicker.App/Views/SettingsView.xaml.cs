@@ -1,5 +1,6 @@
 using System.Globalization;
 using System.IO;
+using System.Diagnostics;
 using System.Reflection;
 using System.Windows;
 using System.Windows.Automation;
@@ -17,13 +18,20 @@ public partial class SettingsView : UserControl
 {
     private const double MinCustomFormatInputWidth = 72;
     private const double MaxCustomFormatInputWidth = 220;
+    private const string RepositoryUrl = "https://github.com/BlueCat-TY/ColorPicker";
+    private const string ReleasesLatestUrl = RepositoryUrl + "/releases/latest";
+    private const string HelpUrl = RepositoryUrl + "#readme";
+    private const string FeedbackUrl = RepositoryUrl + "/issues";
 
     private bool _updatingThemeSelection;
     private bool _updatingLanguageSelection;
     private bool _refreshingLanguageOptions;
     private bool _updatingStartup;
+    private bool _updatingSilentStartup;
     private bool _updatingTray;
+    private bool _updatingNavigation;
     private bool _isCapturingShortcut;
+    private SettingsSection _activeSection = SettingsSection.General;
     private int _historyCount;
     private readonly Dictionary<string, ToggleButton> _formatChips =
         new(StringComparer.OrdinalIgnoreCase);
@@ -37,6 +45,10 @@ public partial class SettingsView : UserControl
     private object[] _formatMessageArgs = [];
 
     public event EventHandler? ClearHistoryRequested;
+
+    public event EventHandler? CloseRequested;
+
+    public event EventHandler? MinimizeRequested;
 
     internal bool IsCapturingShortcut => _isCapturingShortcut;
 
@@ -86,7 +98,7 @@ public partial class SettingsView : UserControl
         _customFormatInputHost = new Grid
         {
             Width = MinCustomFormatInputWidth,
-            Height = 24,
+            Height = 22,
             Margin = new Thickness(0, 0, 6, 6),
             VerticalAlignment = VerticalAlignment.Top
         };
@@ -95,7 +107,8 @@ public partial class SettingsView : UserControl
         _customFormatInputHost.Children.Add(_customFormatClearButton);
 
         RebuildFormatChips();
-        VersionText.Text = LanguageService.Instance.Format("VersionFormat", GetDisplayVersion());
+        ShowSection(SettingsSection.General);
+        VersionText.Text = GetDisplayVersion();
         Loaded += OnLoaded;
         Unloaded += OnUnloaded;
         IsVisibleChanged += OnSettingsVisibilityChanged;
@@ -108,13 +121,15 @@ public partial class SettingsView : UserControl
     {
         ThemeService.ThemeChanged += OnThemeChanged;
         LanguageService.Instance.LanguageChanged += OnLanguageChanged;
-        UpdateThemeSelection();
+        RefreshThemeOptions();
         RefreshLanguageOptions();
         ApplyLanguageTexts();
         UpdateStartupSelection();
+        UpdateSilentStartupSelection();
         UpdateTraySelection();
         UpdateShortcutDisplay();
         LoadFormatSelection();
+        ShowSection(_activeSection);
     }
 
     private void OnUnloaded(object sender, RoutedEventArgs e)
@@ -132,6 +147,7 @@ public partial class SettingsView : UserControl
 
     private void OnLanguageChanged(object? sender, EventArgs e)
     {
+        RefreshThemeOptions();
         RefreshLanguageOptions();
         ApplyLanguageTexts();
         if (_isCapturingShortcut)
@@ -147,7 +163,7 @@ public partial class SettingsView : UserControl
 
     private void ApplyLanguageTexts()
     {
-        VersionText.Text = LanguageService.Instance.Format("VersionFormat", GetDisplayVersion());
+        VersionText.Text = GetDisplayVersion();
         UpdateHistoryCount(_historyCount);
         UpdateHomeFormatsCount();
         _customFormatPlaceholder.Text = LanguageService.Instance.Get("AddFormatPlaceholder");
@@ -225,7 +241,7 @@ public partial class SettingsView : UserControl
         }
         else
         {
-            chip.Padding = new Thickness(11, 0, 6, 0);
+            chip.Padding = new Thickness(9, 0, 5, 0);
             var content = new StackPanel
             {
                 Orientation = Orientation.Horizontal,
@@ -524,8 +540,8 @@ public partial class SettingsView : UserControl
         _saveFeedbackCancellation?.Dispose();
         var cancellation = new CancellationTokenSource();
         _saveFeedbackCancellation = cancellation;
-        SaveFormatsButton.Icon = (Geometry)FindResource("IconCheck");
-        SaveFormatsButton.IsActive = true;
+        SaveFormatsIcon.Data = (Geometry)FindResource("IconCheck");
+        SaveFormatsButton.SetResourceReference(Control.BackgroundProperty, "SettingsAccentHoverBrush");
 
         try
         {
@@ -541,8 +557,8 @@ public partial class SettingsView : UserControl
         {
             _saveFeedbackCancellation = null;
             cancellation.Dispose();
-            SaveFormatsButton.Icon = (Geometry)FindResource("IconSave");
-            SaveFormatsButton.IsActive = false;
+            SaveFormatsIcon.Data = (Geometry)FindResource("IconSave");
+            SaveFormatsButton.ClearValue(Control.BackgroundProperty);
         }
     }
 
@@ -553,9 +569,9 @@ public partial class SettingsView : UserControl
         _saveFeedbackCancellation = null;
         if (TryFindResource("IconSave") is Geometry saveIcon)
         {
-            SaveFormatsButton.Icon = saveIcon;
+            SaveFormatsIcon.Data = saveIcon;
         }
-        SaveFormatsButton.IsActive = false;
+        SaveFormatsButton.ClearValue(Control.BackgroundProperty);
     }
 
     private void ResetFormatsButton_Click(object sender, RoutedEventArgs e)
@@ -631,28 +647,52 @@ public partial class SettingsView : UserControl
         }
     }
 
-    private void ThemeOption_Checked(object sender, RoutedEventArgs e)
+    private void RefreshThemeOptions()
+    {
+        _updatingThemeSelection = true;
+        try
+        {
+            var choices = new[]
+            {
+                new ThemeOption(AppTheme.System, LanguageService.Instance.Get("FollowSystem")),
+                new ThemeOption(AppTheme.Light, LanguageService.Instance.Get("LightThemeModeLabel")),
+                new ThemeOption(AppTheme.Dark, LanguageService.Instance.Get("DarkThemeModeLabel"))
+            };
+            ThemeComboBox.DisplayMemberPath = nameof(ThemeOption.Label);
+            ThemeComboBox.ItemsSource = choices;
+            ThemeComboBox.SelectedItem = choices.First(choice => choice.Mode == ThemeService.CurrentMode);
+        }
+        finally
+        {
+            _updatingThemeSelection = false;
+        }
+    }
+
+    private void ThemeComboBox_SelectionChanged(object sender, SelectionChangedEventArgs e)
     {
         if (_updatingThemeSelection)
         {
             return;
         }
 
-        if (sender is FrameworkElement { Tag: string tag } &&
-            Enum.TryParse<AppTheme>(tag, ignoreCase: true, out var theme))
+        if (ThemeComboBox.SelectedItem is ThemeOption option)
         {
-            ThemeService.ApplyTheme(theme);
+            ThemeService.ApplyTheme(option.Mode);
         }
     }
 
     private void UpdateThemeSelection()
     {
+        if (ThemeComboBox.ItemsSource is not IEnumerable<ThemeOption> options)
+        {
+            RefreshThemeOptions();
+            return;
+        }
+
         _updatingThemeSelection = true;
         try
         {
-            SystemThemeOption.IsChecked = ThemeService.CurrentMode == AppTheme.System;
-            LightThemeOption.IsChecked = ThemeService.CurrentMode == AppTheme.Light;
-            DarkThemeOption.IsChecked = ThemeService.CurrentMode == AppTheme.Dark;
+            ThemeComboBox.SelectedItem = options.First(choice => choice.Mode == ThemeService.CurrentMode);
         }
         finally
         {
@@ -665,6 +705,9 @@ public partial class SettingsView : UserControl
         _historyCount = count;
         HistoryCountText.Text = LanguageService.Instance.Format("HistoryCountFormat", count);
     }
+
+    public void SetHistoryColors(IReadOnlyList<Color> colors) =>
+        SettingsHistoryStrip.SetHistoryColors(colors);
 
     private void ClearHistoryButton_Click(object sender, RoutedEventArgs e)
     {
@@ -753,6 +796,45 @@ public partial class SettingsView : UserControl
         }
     }
 
+    private void UpdateSilentStartupSelection()
+    {
+        _updatingSilentStartup = true;
+        try
+        {
+            SilentStartupToggle.IsChecked = SettingsStore.Current.SilentStartup;
+        }
+        finally
+        {
+            _updatingSilentStartup = false;
+        }
+    }
+
+    private void SilentStartupToggle_Changed(object sender, RoutedEventArgs e)
+    {
+        if (_updatingSilentStartup)
+        {
+            return;
+        }
+
+        var enabled = SilentStartupToggle.IsChecked == true;
+        try
+        {
+            SettingsStore.UpdateSilentStartup(enabled);
+        }
+        catch
+        {
+            _updatingSilentStartup = true;
+            try
+            {
+                SilentStartupToggle.IsChecked = !enabled;
+            }
+            finally
+            {
+                _updatingSilentStartup = false;
+            }
+        }
+    }
+
     private void ShortcutButton_Click(object sender, RoutedEventArgs e)
     {
         if (_isCapturingShortcut)
@@ -769,7 +851,7 @@ public partial class SettingsView : UserControl
         _isCapturingShortcut = true;
         ShortcutButton.Content = "…";
         ShortcutButton.ToolTip = LanguageService.Instance.Get("ShortcutCapturePrompt");
-        (Window.GetWindow(this) as MainWindow)?.SuspendGlobalShortcut();
+        (Window.GetWindow(this) as SettingsWindow)?.SuspendGlobalShortcut();
         ShortcutButton.Focus();
         Keyboard.Focus(ShortcutButton);
     }
@@ -788,14 +870,14 @@ public partial class SettingsView : UserControl
 
     private void ResumeGlobalShortcut()
     {
-        (Window.GetWindow(this) as MainWindow)?.ResumeGlobalShortcut();
+        (Window.GetWindow(this) as SettingsWindow)?.ResumeGlobalShortcut();
     }
 
     private void UpdateShortcutDisplay()
     {
         var display = ShortcutService.Load().DisplayText;
         ShortcutButton.Content = display;
-        var registered = (Window.GetWindow(this) as MainWindow)?.IsGlobalShortcutRegistered ?? true;
+        var registered = (Window.GetWindow(this) as SettingsWindow)?.IsGlobalShortcutRegistered ?? true;
         ShortcutButton.ToolTip = registered
             ? LanguageService.Instance.Get("ShortcutClickGlobal")
             : LanguageService.Instance.Get("ShortcutOccupied");
@@ -919,18 +1001,138 @@ public partial class SettingsView : UserControl
     {
         if (e.NewValue is false)
         {
-            CancelShortcutCapture();
-            _customFormatInput.Clear();
-            ClearCustomFormatInputFocus();
+            HandleHidden();
         }
         else if (e.NewValue is true)
         {
-            LoadFormatSelection();
+            HandleShown();
         }
+    }
+
+    internal void HandleShown()
+    {
+        UpdateStartupSelection();
+        UpdateSilentStartupSelection();
+        UpdateTraySelection();
+        LoadFormatSelection();
+    }
+
+    internal void HandleHidden()
+    {
+        CancelShortcutCapture();
+        _customFormatInput.Clear();
+        ClearCustomFormatInputFocus();
     }
 
     private bool IsWithinShortcutButton(DependencyObject? source) =>
         IsWithinElement(source, ShortcutButton);
+
+    private void NavItem_Checked(object sender, RoutedEventArgs e)
+    {
+        if (_updatingNavigation)
+        {
+            return;
+        }
+
+        if (sender is FrameworkElement { Tag: string tag } &&
+            Enum.TryParse<SettingsSection>(tag, ignoreCase: true, out var section))
+        {
+            ShowSection(section);
+        }
+    }
+
+    private void ShowSection(SettingsSection section)
+    {
+        if (_activeSection != section)
+        {
+            CancelShortcutCapture();
+            ClearCustomFormatInputFocus();
+        }
+
+        _activeSection = section;
+        _updatingNavigation = true;
+        try
+        {
+            GeneralNavItem.IsChecked = section == SettingsSection.General;
+            ShortcutsNavItem.IsChecked = section == SettingsSection.Shortcuts;
+            DataStorageNavItem.IsChecked = section == SettingsSection.DataStorage;
+            AboutNavItem.IsChecked = section == SettingsSection.About;
+        }
+        finally
+        {
+            _updatingNavigation = false;
+        }
+
+        GeneralPage.Visibility = section == SettingsSection.General ? Visibility.Visible : Visibility.Collapsed;
+        ShortcutsPage.Visibility = section == SettingsSection.Shortcuts ? Visibility.Visible : Visibility.Collapsed;
+        DataStoragePage.Visibility = section == SettingsSection.DataStorage ? Visibility.Visible : Visibility.Collapsed;
+        AboutPage.Visibility = section == SettingsSection.About ? Visibility.Visible : Visibility.Collapsed;
+    }
+
+    private void SettingsCloseButton_Click(object sender, RoutedEventArgs e) =>
+        CloseRequested?.Invoke(this, EventArgs.Empty);
+
+    private void SettingsMinimizeButton_Click(object sender, RoutedEventArgs e) =>
+        MinimizeRequested?.Invoke(this, EventArgs.Empty);
+
+    private void SettingsTitleBar_PreviewMouseLeftButtonDown(object sender, MouseButtonEventArgs e)
+    {
+        if (e.LeftButton != MouseButtonState.Pressed ||
+            IsInteractiveSource(e.OriginalSource as DependencyObject) ||
+            Window.GetWindow(this) is null)
+        {
+            return;
+        }
+
+        try
+        {
+            Window.GetWindow(this)?.DragMove();
+            e.Handled = true;
+        }
+        catch (InvalidOperationException)
+        {
+        }
+    }
+
+    private static bool IsInteractiveSource(DependencyObject? source)
+    {
+        while (source is not null)
+        {
+            if (source is ButtonBase or TextBoxBase or ComboBox or ComboBoxItem or ScrollBar or Thumb)
+            {
+                return true;
+            }
+
+            source = source is Visual
+                ? VisualTreeHelper.GetParent(source)
+                : LogicalTreeHelper.GetParent(source);
+        }
+
+        return false;
+    }
+
+    private void CheckUpdatesButton_Click(object sender, RoutedEventArgs e) =>
+        OpenExternalUrl(ReleasesLatestUrl);
+
+    private void ViewHelpButton_Click(object sender, RoutedEventArgs e) =>
+        OpenExternalUrl(HelpUrl);
+
+    private void SourceCodeButton_Click(object sender, RoutedEventArgs e) =>
+        OpenExternalUrl(RepositoryUrl);
+
+    private void FeedbackButton_Click(object sender, RoutedEventArgs e) =>
+        OpenExternalUrl(FeedbackUrl);
+
+    private static void OpenExternalUrl(string url)
+    {
+        try
+        {
+            Process.Start(new ProcessStartInfo(url) { UseShellExecute = true });
+        }
+        catch
+        {
+        }
+    }
 
     private void FontLicenseButton_Click(object sender, RoutedEventArgs e) =>
         ShowLicenseDialog(
@@ -1001,6 +1203,19 @@ public partial class SettingsView : UserControl
         using var reader = new StreamReader(info.Stream);
         return reader.ReadToEnd();
     }
+    private enum SettingsSection
+    {
+        General,
+        Shortcuts,
+        DataStorage,
+        About
+    }
+
+    private sealed record ThemeOption(AppTheme Mode, string Label)
+    {
+        public override string ToString() => Label;
+    }
+
     private static string GetDisplayVersion()
     {
         var assembly = typeof(App).Assembly;
@@ -1014,6 +1229,6 @@ public partial class SettingsView : UserControl
         }
 
         var version = assembly.GetName().Version;
-        return version is null ? "1.0.1" : version.ToString(3);
+        return version is null ? "1.0.2" : version.ToString(3);
     }
 }

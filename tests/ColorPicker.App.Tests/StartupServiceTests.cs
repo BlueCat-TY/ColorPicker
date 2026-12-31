@@ -53,11 +53,13 @@ public class StartupServiceTests
     [InlineData(new[] { "--startup" }, true, true)]
     [InlineData(new[] { "--startup" }, false, false)]
     [InlineData(new string[0], true, false)]
-    public void ShouldStartHidden_RequiresStartupLaunchAndMinimizeToTray(
+    [InlineData(new[] { "--other" }, true, false)]
+    [InlineData(new[] { "--other", "--startup" }, true, true)]
+    public void ShouldStartHidden_RequiresStartupLaunchAndSilentStartup(
         string[] args,
-        bool minimizeToTray,
+        bool silentStartup,
         bool expected)
     {
-        Assert.Equal(expected, StartupService.ShouldStartHidden(args, minimizeToTray));
+        Assert.Equal(expected, StartupService.ShouldStartHidden(args, silentStartup));
     }
 }

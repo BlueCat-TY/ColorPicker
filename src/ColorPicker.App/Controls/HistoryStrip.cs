@@ -12,27 +12,80 @@ public sealed class HistoryStrip : UserControl
 {
     private const int SlotCount = 11;
     private const double SlotGap = 5;
-    private const double SlotHeight = 26;
-    private const double SwatchRadius = 8;
+    private const double DefaultSlotHeight = 26;
+    private const double DefaultSwatchRadius = 8;
     private readonly Grid _rootGrid;
+    private IReadOnlyList<Color> _colors = [];
+    private Color? _selectedColor;
+    private double? _squareSize;
+    private bool _isReadOnly;
 
     public HistoryStrip()
     {
-        _rootGrid = new Grid { Height = SlotHeight, MinHeight = SlotHeight };
+        _rootGrid = new Grid { Height = DefaultSlotHeight, MinHeight = DefaultSlotHeight };
         Content = _rootGrid;
         SetHistoryColors([]);
+    }
+
+    public double SquareSize
+    {
+        get => _squareSize ?? 0;
+        set
+        {
+            var normalized = value > 0 ? value : 0;
+            if (Math.Abs((_squareSize ?? 0) - normalized) < 0.01)
+            {
+                return;
+            }
+
+            _squareSize = normalized > 0 ? normalized : null;
+            var slotSize = _squareSize ?? DefaultSlotHeight;
+            _rootGrid.Height = slotSize;
+            _rootGrid.MinHeight = slotSize;
+            SetHistoryColors(_colors, _selectedColor);
+        }
+    }
+
+    public bool IsReadOnly
+    {
+        get => _isReadOnly;
+        set
+        {
+            if (_isReadOnly == value)
+            {
+                return;
+            }
+
+            _isReadOnly = value;
+            SetHistoryColors(_colors, _selectedColor);
+        }
     }
 
     public event EventHandler<int>? ColorSelected;
 
     public void SetHistoryColors(IReadOnlyList<Color> colors, Color? selectedColor = null)
     {
+        _colors = colors;
+        _selectedColor = selectedColor;
         _rootGrid.ColumnDefinitions.Clear();
         _rootGrid.Children.Clear();
 
+        var slotHeight = _squareSize ?? DefaultSlotHeight;
+        var swatchRadius = _squareSize.HasValue
+            ? Math.Round(slotHeight * 0.28, 1)
+            : DefaultSwatchRadius;
+        _rootGrid.HorizontalAlignment = _squareSize.HasValue
+            ? HorizontalAlignment.Left
+            : HorizontalAlignment.Stretch;
+
         for (var index = 0; index < SlotCount; index++)
         {
-            _rootGrid.ColumnDefinitions.Add(new ColumnDefinition { Width = new GridLength(1, GridUnitType.Star) });
+            _rootGrid.ColumnDefinitions.Add(new ColumnDefinition
+            {
+                Width = _squareSize.HasValue
+                    ? new GridLength(_squareSize.Value)
+                    : new GridLength(1, GridUnitType.Star)
+            });
             if (index < SlotCount - 1)
             {
                 _rootGrid.ColumnDefinitions.Add(new ColumnDefinition { Width = new GridLength(SlotGap) });
@@ -41,27 +94,33 @@ public sealed class HistoryStrip : UserControl
 
         for (var index = 0; index < SlotCount; index++)
         {
+            var highlight = _isReadOnly ? null : selectedColor;
             FrameworkElement slot = index < Math.Min(colors.Count, SlotCount)
-                ? CreateSwatch(colors[index], selectedColor, index)
-                : CreatePlaceholder();
+                ? CreateSwatch(colors[index], highlight, index, slotHeight, swatchRadius)
+                : CreatePlaceholder(slotHeight, swatchRadius);
             Grid.SetColumn(slot, index * 2);
             _rootGrid.Children.Add(slot);
         }
     }
 
-    private FrameworkElement CreateSwatch(Color color, Color? selectedColor, int index)
+    private FrameworkElement CreateSwatch(
+        Color color,
+        Color? selectedColor,
+        int index,
+        double slotHeight,
+        double swatchRadius)
     {
         var cell = new Grid
         {
-            Height = SlotHeight,
+            Height = slotHeight,
             Background = Brushes.Transparent,
-            Cursor = Cursors.Hand
+            Cursor = _isReadOnly ? Cursors.Arrow : Cursors.Hand
         };
 
         var swatch = new Border
         {
-            Height = SlotHeight,
-            CornerRadius = new CornerRadius(SwatchRadius),
+            Height = slotHeight,
+            CornerRadius = new CornerRadius(swatchRadius),
             BorderThickness = new Thickness(1),
             Background = CreateFrozenBrush(color)
         };
@@ -70,11 +129,12 @@ public sealed class HistoryStrip : UserControl
 
         if (selectedColor.HasValue && SameColor(color, selectedColor.Value))
         {
+            var ringThickness = Math.Clamp(slotHeight / 17d, 1d, 1.5d);
             var gapRing = new Border
             {
-                CornerRadius = new CornerRadius(9.5),
-                BorderThickness = new Thickness(1.5),
-                Margin = new Thickness(-0.75),
+                CornerRadius = new CornerRadius(swatchRadius + ringThickness),
+                BorderThickness = new Thickness(ringThickness),
+                Margin = new Thickness(-ringThickness / 2),
                 IsHitTestVisible = false
             };
             gapRing.SetResourceReference(Border.BorderBrushProperty, "CardBackgroundBrush");
@@ -82,13 +142,18 @@ public sealed class HistoryStrip : UserControl
 
             var inkRing = new Border
             {
-                CornerRadius = new CornerRadius(10),
-                BorderThickness = new Thickness(1.5),
-                Margin = new Thickness(-1.5),
+                CornerRadius = new CornerRadius(swatchRadius + ringThickness * 1.5),
+                BorderThickness = new Thickness(ringThickness),
+                Margin = new Thickness(-ringThickness),
                 IsHitTestVisible = false
             };
             inkRing.SetResourceReference(Border.BorderBrushProperty, "TextBrush");
             cell.Children.Add(inkRing);
+        }
+
+        if (_isReadOnly)
+        {
+            return cell;
         }
 
         var translate = new TranslateTransform();
@@ -123,13 +188,13 @@ public sealed class HistoryStrip : UserControl
         return cell;
     }
 
-    private static FrameworkElement CreatePlaceholder()
+    private static FrameworkElement CreatePlaceholder(double slotHeight, double swatchRadius)
     {
         var placeholder = new Rectangle
         {
-            Height = SlotHeight,
-            RadiusX = SwatchRadius,
-            RadiusY = SwatchRadius,
+            Height = slotHeight,
+            RadiusX = swatchRadius,
+            RadiusY = swatchRadius,
             StrokeThickness = 1,
             StrokeDashArray = new DoubleCollection { 3, 2.5 },
             StrokeDashCap = PenLineCap.Round,

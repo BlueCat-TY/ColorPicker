@@ -13,8 +13,8 @@ public static class StartupService
     public static bool IsStartupLaunch(IEnumerable<string> args) =>
         args.Any(arg => string.Equals(arg, StartupArgument, StringComparison.OrdinalIgnoreCase));
 
-    public static bool ShouldStartHidden(IEnumerable<string> args, bool minimizeToTray) =>
-        minimizeToTray && IsStartupLaunch(args);
+    public static bool ShouldStartHidden(IEnumerable<string> args, bool silentStartup) =>
+        silentStartup && IsStartupLaunch(args);
 
     public static void SetEnabled(bool enabled)
     {

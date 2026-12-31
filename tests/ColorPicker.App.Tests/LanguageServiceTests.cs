@@ -83,16 +83,20 @@ public class LanguageServiceTests : IDisposable
         Assert.Equal("主页展示颜色格式", service["HomeFormatsLabel"]);
         Assert.Equal("已选 {0}/{1}", service["HomeFormatsCountFormat"]);
         Assert.Equal("请选择 3 个颜色格式后再保存", service["HomeFormatsRequired"]);
+        Assert.Equal("快捷键", service["ShortcutsNavLabel"]);
+        Assert.Equal("关于", service["About"]);
 
         service.SetLanguage("zh-TW");
         Assert.Equal("主頁顯示色彩格式", service["HomeFormatsLabel"]);
         Assert.Equal("儲存", service["Save"]);
         Assert.Equal("重設", service["Reset"]);
+        Assert.Equal("快速鍵", service["ShortcutsNavLabel"]);
 
         service.SetLanguage("en");
         Assert.Equal("Home color formats", service["HomeFormatsLabel"]);
         Assert.Equal("Select 3 color formats before saving", service["HomeFormatsRequired"]);
         Assert.Equal("Copy OKLCH", service["CopyOklch"]);
+        Assert.Equal("Shortcuts", service["ShortcutsNavLabel"]);
     }
 
     [Fact]
@@ -127,6 +131,94 @@ public class LanguageServiceTests : IDisposable
         Assert.Equal(
             "When on, Start with Windows launches silently to the tray without opening a window",
             service["TraySilentHint"]);
+        Assert.Equal(
+            "Hide the window in the tray when closed instead of exiting",
+            service["MinimizeOnCloseHint"]);
+        Assert.Equal("Minimize on close", service["MinimizeOnCloseLabel"]);
+        Assert.Equal("Start silently", service["SilentStartupLabel"]);
+        Assert.Equal(
+            "Hide the window in the tray when launched at startup",
+            service["SilentStartupHint"]);
+        Assert.Equal("General", service["GeneralNavLabel"]);
+        Assert.Equal("Data & storage", service["DataStorageNavLabel"]);
+        Assert.Equal("About ColorPicker", service["AboutColorPickerLabel"]);
+        Assert.Equal("Features", service["FeaturesGroupLabel"]);
+        Assert.Equal("Light mode", service["LightThemeModeLabel"]);
+        Assert.Equal("Dark mode", service["DarkThemeModeLabel"]);
+    }
+
+    [Fact]
+    public void Initialize_LegacyBuiltInTexts_DoNotShadowNewSettingsLabels()
+    {
+        Directory.CreateDirectory(_directory);
+        File.WriteAllText(
+            Path.Combine(_directory, "en.json"),
+            """
+            {
+              "LanguageName": "English",
+              "AppTitle": "My Picker",
+              "LightTheme": "Light",
+              "DarkTheme": "Dark",
+              "TraySilentHint": "When on, Start with Windows launches silently to the tray without opening a window"
+            }
+            """);
+
+        var service = new LanguageService();
+        service.Initialize("en", _directory);
+
+        Assert.Equal("My Picker", service["AppTitle"]);
+        Assert.Equal(
+            "When on, Start with Windows launches silently to the tray without opening a window",
+            service["TraySilentHint"]);
+        Assert.Equal(
+            "Hide the window in the tray when closed instead of exiting",
+            service["MinimizeOnCloseHint"]);
+        Assert.Equal("Light mode", service["LightThemeModeLabel"]);
+        Assert.Equal("Dark mode", service["DarkThemeModeLabel"]);
+    }
+
+    [Theory]
+    [InlineData("zh-CN", "点击保存图标生效", "点击保存按钮生效")]
+    [InlineData("zh-TW", "點擊儲存圖示生效", "點擊儲存按鈕生效")]
+    [InlineData("en", "click save to apply", "click Save to apply")]
+    public void Initialize_MigratesUntouchedLegacyHintSaveText(
+        string languageCode,
+        string legacyText,
+        string expectedText)
+    {
+        Directory.CreateDirectory(_directory);
+        File.WriteAllText(
+            Path.Combine(_directory, $"{languageCode}.json"),
+            $$"""
+            {
+              "LanguageName": "{{languageCode}}",
+              "HomeFormatsHintSave": "{{legacyText}}"
+            }
+            """);
+
+        var service = new LanguageService();
+        service.Initialize(languageCode, _directory);
+
+        Assert.Equal(expectedText, service["HomeFormatsHintSave"]);
+    }
+
+    [Fact]
+    public void Initialize_PreservesCustomizedHintSaveText()
+    {
+        Directory.CreateDirectory(_directory);
+        File.WriteAllText(
+            Path.Combine(_directory, "zh-CN.json"),
+            """
+            {
+              "LanguageName": "简体中文",
+              "HomeFormatsHintSave": "使用我自己的保存提示"
+            }
+            """);
+
+        var service = new LanguageService();
+        service.Initialize("zh-CN", _directory);
+
+        Assert.Equal("使用我自己的保存提示", service["HomeFormatsHintSave"]);
     }
 
     [Fact]

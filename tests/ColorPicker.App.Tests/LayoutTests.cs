@@ -70,7 +70,7 @@ public class LayoutTests
             var backButton = (IconButton)window.FindName("BackButton");
 
             Assert.Equal(7, brandGlyph.StrokeThickness);
-            Assert.Equal("版本 1.0.1", versionText.Text);
+            Assert.Equal("1.0.2", versionText.Text);
             Assert.NotNull(startupToggle);
 
             pinButton.ApplyTemplate();

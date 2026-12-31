@@ -6,11 +6,12 @@ public sealed record AppSettings(
     AppTheme Theme,
     IReadOnlyList<Color> History,
     bool MinimizeToTray = false,
-    string Language = "zh-CN")
+    string Language = "zh-CN",
+    bool SilentStartup = false)
 {
     public IReadOnlyList<string> HomeColorFormats { get; init; } = ColorFormatCatalog.Defaults;
 
     public IReadOnlyList<string> CustomColorFormats { get; init; } = [];
 
-    public static AppSettings Default => new(AppTheme.System, [], false);
+    public static AppSettings Default => new(AppTheme.System, [], false, "zh-CN", false);
 }

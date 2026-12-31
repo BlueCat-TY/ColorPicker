@@ -200,6 +200,7 @@ public class SettingsStoreTests : IDisposable
 
         Assert.Equal(AppTheme.Dark, settings.Theme);
         Assert.False(settings.MinimizeToTray);
+        Assert.False(settings.SilentStartup);
         Assert.Equal("zh-CN", settings.Language);
     }
 
@@ -229,6 +230,46 @@ public class SettingsStoreTests : IDisposable
 
         SettingsStore.UpdateMinimizeToTray(false);
         Assert.False(SettingsStore.Load(SettingsPath).MinimizeToTray);
+    }
+
+    [Fact]
+    public void SaveAndLoad_RoundTripsSilentStartupIndependentlyFromMinimizeToTray()
+    {
+        SettingsStore.Save(
+            new AppSettings(AppTheme.Light, [], false, "zh-CN", true),
+            SettingsPath);
+
+        using (var document = JsonDocument.Parse(File.ReadAllText(SettingsPath)))
+        {
+            var root = document.RootElement;
+            Assert.True(root.GetProperty("silentStartup").GetBoolean());
+            Assert.False(root.GetProperty("minimizeToTray").GetBoolean());
+        }
+
+        var loaded = SettingsStore.Load(SettingsPath);
+        Assert.True(loaded.SilentStartup);
+        Assert.False(loaded.MinimizeToTray);
+    }
+
+    [Fact]
+    public void InitializedStore_PersistsSilentStartupUpdatesIndependently()
+    {
+        SettingsStore.Initialize(SettingsPath);
+        Assert.False(SettingsStore.Current.SilentStartup);
+        Assert.False(SettingsStore.Current.MinimizeToTray);
+
+        SettingsStore.UpdateSilentStartup(true);
+        Assert.True(SettingsStore.Current.SilentStartup);
+        Assert.False(SettingsStore.Current.MinimizeToTray);
+        var saved = SettingsStore.Load(SettingsPath);
+        Assert.True(saved.SilentStartup);
+        Assert.False(saved.MinimizeToTray);
+
+        SettingsStore.UpdateMinimizeToTray(true);
+        SettingsStore.UpdateSilentStartup(false);
+        saved = SettingsStore.Load(SettingsPath);
+        Assert.False(saved.SilentStartup);
+        Assert.True(saved.MinimizeToTray);
     }
 
     [Fact]

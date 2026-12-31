@@ -114,6 +114,12 @@ public static class SettingsStore
         PersistCurrent();
     }
 
+    public static void UpdateSilentStartup(bool silentStartup)
+    {
+        _current = _current with { SilentStartup = silentStartup };
+        PersistCurrent();
+    }
+
     public static void UpdateLanguage(string language)
     {
         _current = _current with { Language = NormalizeLanguageCode(language) };
@@ -200,7 +206,7 @@ public static class SettingsStore
 
             var language = NormalizeLanguageCode(dto.Language);
             var customFormats = ColorFormatCatalog.NormalizeCustomFormats(dto.CustomColorFormats);
-            return new AppSettings(theme, NormalizeHistory(dto.History), dto.MinimizeToTray, language)
+            return new AppSettings(theme, NormalizeHistory(dto.History), dto.MinimizeToTray, language, dto.SilentStartup)
             {
                 HomeColorFormats = ColorFormatCatalog.NormalizeStored(dto.HomeColorFormats, customFormats),
                 CustomColorFormats = customFormats
@@ -239,6 +245,7 @@ public static class SettingsStore
             History = history,
             MinimizeToTray = settings.MinimizeToTray,
             Language = NormalizeLanguageCode(settings.Language),
+            SilentStartup = settings.SilentStartup,
             HomeColorFormats = ColorFormatCatalog.NormalizeStored(settings.HomeColorFormats, customFormats).ToArray(),
             CustomColorFormats = customFormats.ToArray()
         };
@@ -457,6 +464,8 @@ public static class SettingsStore
         public bool MinimizeToTray { get; set; }
 
         public string? Language { get; set; }
+
+        public bool SilentStartup { get; set; }
 
         public string?[]? HomeColorFormats { get; set; }
 

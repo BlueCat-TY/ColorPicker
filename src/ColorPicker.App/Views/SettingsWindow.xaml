@@ -1,0 +1,39 @@
+<Window x:Class="ColorPicker.App.SettingsWindow"
+        xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        xmlns:views="clr-namespace:ColorPicker.App.Views"
+        xmlns:loc="clr-namespace:ColorPicker.App.Services"
+        Title="{loc:Loc SettingsTitle}"
+        Icon="pack://application:,,,/ColorPicker;component/Assets/ColorPicker.ico"
+        Width="620"
+        MinWidth="620"
+        MaxWidth="620"
+        Height="440"
+        MinHeight="440"
+        MaxHeight="440"
+        SizeToContent="Manual"
+        WindowStyle="None"
+        AllowsTransparency="True"
+        Background="Transparent"
+        ResizeMode="NoResize"
+        ShowInTaskbar="True"
+        WindowStartupLocation="Manual"
+        FontFamily="{StaticResource AppFontFamily}"
+        Foreground="{DynamicResource TextBrush}"
+        UseLayoutRounding="True"
+        SnapsToDevicePixels="True"
+        TextOptions.TextFormattingMode="Ideal"
+        TextOptions.TextRenderingMode="ClearType">
+    <Grid Background="{x:Null}">
+        <Border x:Name="SettingsCard"
+                Margin="12"
+                CornerRadius="12"
+                Background="{DynamicResource SettingsBackgroundBrush}"
+                Effect="{DynamicResource WindowShadowEffect}"
+                RenderOptions.ClearTypeHint="Enabled">
+            <Grid x:Name="SettingsClip">
+                <views:SettingsView x:Name="SettingsPanel" />
+            </Grid>
+        </Border>
+    </Grid>
+</Window>
