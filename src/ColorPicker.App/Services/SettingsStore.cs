@@ -120,6 +120,12 @@ public static class SettingsStore
         PersistCurrent();
     }
 
+    public static void UpdateAccentColor(string accentColor)
+    {
+        _current = _current with { AccentColor = AccentColorCatalog.Resolve(accentColor).Id };
+        PersistCurrent();
+    }
+
     public static void UpdateLanguage(string language)
     {
         _current = _current with { Language = NormalizeLanguageCode(language) };
@@ -209,6 +215,7 @@ public static class SettingsStore
             return new AppSettings(theme, NormalizeHistory(dto.History), dto.MinimizeToTray, language, dto.SilentStartup)
             {
                 HomeColorFormats = ColorFormatCatalog.NormalizeStored(dto.HomeColorFormats, customFormats),
+                AccentColor = AccentColorCatalog.Resolve(dto.AccentColor).Id,
                 CustomColorFormats = customFormats
             };
         }
@@ -246,6 +253,7 @@ public static class SettingsStore
             MinimizeToTray = settings.MinimizeToTray,
             Language = NormalizeLanguageCode(settings.Language),
             SilentStartup = settings.SilentStartup,
+            AccentColor = AccentColorCatalog.Resolve(settings.AccentColor).Id,
             HomeColorFormats = ColorFormatCatalog.NormalizeStored(settings.HomeColorFormats, customFormats).ToArray(),
             CustomColorFormats = customFormats.ToArray()
         };
@@ -470,5 +478,7 @@ public static class SettingsStore
         public string?[]? HomeColorFormats { get; set; }
 
         public string?[]? CustomColorFormats { get; set; }
+
+        public string? AccentColor { get; set; }
     }
 }

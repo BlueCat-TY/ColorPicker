@@ -13,5 +13,7 @@ public sealed record AppSettings(
 
     public IReadOnlyList<string> CustomColorFormats { get; init; } = [];
 
+    public string AccentColor { get; init; } = AccentColorCatalog.DefaultId;
+
     public static AppSettings Default => new(AppTheme.System, [], false, "zh-CN", false);
 }

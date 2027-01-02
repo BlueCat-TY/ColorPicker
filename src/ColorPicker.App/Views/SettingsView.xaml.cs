@@ -24,6 +24,7 @@ public partial class SettingsView : UserControl
     private const string FeedbackUrl = RepositoryUrl + "/issues";
 
     private bool _updatingThemeSelection;
+    private bool _updatingAccentSelection;
     private bool _updatingLanguageSelection;
     private bool _refreshingLanguageOptions;
     private bool _updatingStartup;
@@ -122,6 +123,7 @@ public partial class SettingsView : UserControl
         ThemeService.ThemeChanged += OnThemeChanged;
         LanguageService.Instance.LanguageChanged += OnLanguageChanged;
         RefreshThemeOptions();
+        RefreshAccentOptions();
         RefreshLanguageOptions();
         ApplyLanguageTexts();
         UpdateStartupSelection();
@@ -143,11 +145,13 @@ public partial class SettingsView : UserControl
     private void OnThemeChanged(object? sender, EventArgs e)
     {
         UpdateThemeSelection();
+        RefreshAccentOptions();
     }
 
     private void OnLanguageChanged(object? sender, EventArgs e)
     {
         RefreshThemeOptions();
+        RefreshAccentOptions();
         RefreshLanguageOptions();
         ApplyLanguageTexts();
         if (_isCapturingShortcut)
@@ -540,8 +544,7 @@ public partial class SettingsView : UserControl
         _saveFeedbackCancellation?.Dispose();
         var cancellation = new CancellationTokenSource();
         _saveFeedbackCancellation = cancellation;
-        SaveFormatsIcon.Data = (Geometry)FindResource("IconCheck");
-        SaveFormatsButton.SetResourceReference(Control.BackgroundProperty, "SettingsAccentHoverBrush");
+        SaveFormatsButton.SetResourceReference(Control.BackgroundProperty, "SettingsAccentButtonHoverBrush");
 
         try
         {
@@ -557,7 +560,6 @@ public partial class SettingsView : UserControl
         {
             _saveFeedbackCancellation = null;
             cancellation.Dispose();
-            SaveFormatsIcon.Data = (Geometry)FindResource("IconSave");
             SaveFormatsButton.ClearValue(Control.BackgroundProperty);
         }
     }
@@ -567,10 +569,6 @@ public partial class SettingsView : UserControl
         _saveFeedbackCancellation?.Cancel();
         _saveFeedbackCancellation?.Dispose();
         _saveFeedbackCancellation = null;
-        if (TryFindResource("IconSave") is Geometry saveIcon)
-        {
-            SaveFormatsIcon.Data = saveIcon;
-        }
         SaveFormatsButton.ClearValue(Control.BackgroundProperty);
     }
 
@@ -681,6 +679,44 @@ public partial class SettingsView : UserControl
         }
     }
 
+    private void RefreshAccentOptions()
+    {
+        _updatingAccentSelection = true;
+        try
+        {
+            var isDark = ThemeService.EffectiveTheme == AppTheme.Dark;
+            var activeAccent = AccentColorCatalog.ResolveForTheme(ThemeService.CurrentAccent, isDark);
+            var choices = AccentColorCatalog.Available(isDark)
+                .Select(accent => new AccentOption(accent, LanguageService.Instance.Get(accent.NameKey)))
+                .ToArray();
+            AccentColorComboBox.DisplayMemberPath = nameof(AccentOption.Label);
+            AccentColorComboBox.ItemsSource = choices;
+            AccentColorComboBox.SelectedItem = choices.First(
+                choice => string.Equals(choice.Accent.Id, activeAccent.Id, StringComparison.OrdinalIgnoreCase));
+        }
+        finally
+        {
+            _updatingAccentSelection = false;
+        }
+    }
+
+    private void UpdateAccentSelection()
+    {
+        RefreshAccentOptions();
+    }
+
+    private void AccentColorComboBox_SelectionChanged(object sender, SelectionChangedEventArgs e)
+    {
+        if (_updatingAccentSelection)
+        {
+            return;
+        }
+
+        if (AccentColorComboBox.SelectedItem is AccentOption option)
+        {
+            ThemeService.ApplyAccentColor(option.Accent);
+        }
+    }
     private void UpdateThemeSelection()
     {
         if (ThemeComboBox.ItemsSource is not IEnumerable<ThemeOption> options)
@@ -1216,6 +1252,11 @@ public partial class SettingsView : UserControl
         public override string ToString() => Label;
     }
 
+    private sealed record AccentOption(AccentColor Accent, string Label)
+    {
+        public override string ToString() => Label;
+    }
+
     private static string GetDisplayVersion()
     {
         var assembly = typeof(App).Assembly;
@@ -1229,6 +1270,6 @@ public partial class SettingsView : UserControl
         }
 
         var version = assembly.GetName().Version;
-        return version is null ? "1.0.2" : version.ToString(3);
+        return version is null ? "1.0.3" : version.ToString(3);
     }
 }

@@ -7,7 +7,7 @@
     <RootNamespace>ColorPicker.App</RootNamespace>
     <AssemblyTitle>颜色选取器</AssemblyTitle>
     <Product>颜色选取器</Product>
-    <Version>1.0.2</Version>
+    <Version>1.0.3</Version>
     <Nullable>enable</Nullable>
     <ImplicitUsings>enable</ImplicitUsings>
     <UseWPF>true</UseWPF>

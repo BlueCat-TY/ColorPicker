@@ -98,6 +98,8 @@ public static class ColorBackgroundService
             lightPreviewText ? Color.FromArgb(0x2B, 0xFF, 0xFF, 0xFF) : Color.FromArgb(0x17, 0x1E, 0x29, 0x23));
 
         var formatsCardColor = ResolveFormatsCardColor(_currentColor, _isDarkTheme);
+        ThemeService.ApplyAccentOverrides(themeResources, _isDarkTheme);
+
         var formatsCardBrush = new SolidColorBrush(formatsCardColor);
         formatsCardBrush.Freeze();
         themeResources["FormatsCardBrush"] = formatsCardBrush;

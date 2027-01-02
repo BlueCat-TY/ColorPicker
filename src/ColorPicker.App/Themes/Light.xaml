@@ -38,6 +38,10 @@
     <SolidColorBrush x:Key="FormatsCardBrush" Color="#FFFFFF" />
     <SolidColorBrush x:Key="SettingsAccentBrush" Color="#15AC70" />
     <SolidColorBrush x:Key="SettingsAccentTintBrush" Color="#1F15AC70" />
+    <SolidColorBrush x:Key="SettingsAccentSoftBrush" Color="#60C79E" />
+    <SolidColorBrush x:Key="SettingsAccentSoftForegroundBrush" Color="#FFFFFF" />
+    <SolidColorBrush x:Key="SettingsAccentTextBrush" Color="#15AC70" />
+    <SolidColorBrush x:Key="SettingsAccentForegroundBrush" Color="#FFFFFF" />
     <SolidColorBrush x:Key="SettingsDropdownBadgeBrush" Color="#19C882" />
     <SolidColorBrush x:Key="SettingsDividerBrush" Color="#ECECEE" />
     <SolidColorBrush x:Key="SettingsCardBrush" Color="#FFFFFF" />
@@ -57,7 +61,10 @@
     <SolidColorBrush x:Key="ToggleKnobOffBrush" Color="#FFFFFF" />
     <SolidColorBrush x:Key="SettingsButtonBackgroundBrush" Color="#F0F0F2" />
     <SolidColorBrush x:Key="SettingsButtonHoverBrush" Color="#E5E5E8" />
+    <SolidColorBrush x:Key="SettingsCompactButtonBackgroundBrush" Color="#ECECF1" />
+    <SolidColorBrush x:Key="SettingsCompactButtonHoverBrush" Color="#E1E1E7" />
     <SolidColorBrush x:Key="SettingsAccentHoverBrush" Color="#129761" />
+    <SolidColorBrush x:Key="SettingsAccentButtonHoverBrush" Color="#129460" />
     <SolidColorBrush x:Key="SettingsScrollThumbBrush" Color="#C7C7CC" />
     <SolidColorBrush x:Key="SettingsScrollThumbHoverBrush" Color="#A9A9B0" />
     <LinearGradientBrush x:Key="SettingsSwitchOnBrush" StartPoint="0,0" EndPoint="0,1">

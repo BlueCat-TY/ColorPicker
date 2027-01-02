@@ -21,6 +21,7 @@ public partial class App : Application
         SettingsStore.Initialize();
         StartupService.UpgradeLegacyRegistration();
         LanguageService.Initialize(SettingsStore.Current.Language);
+        ThemeService.PrimeAccent(SettingsStore.Current.AccentColor);
         ThemeService.ApplyTheme(SettingsStore.Current.Theme, persist: false);
         base.OnStartup(e);
 

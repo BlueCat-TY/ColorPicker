@@ -50,10 +50,10 @@
 
 ### 界面与原生体验
 
-- **仿微信双栏独立设置窗口**：620×440 紧凑独立窗口（`SettingsWindow`），左侧胶囊圆角菜单分为 **通用 / 快捷键 / 数据存储 / 关于**；仅按住标题栏可拖动，支持最小化与关闭，切换时与主窗口保持水平中心对齐、不抖动。
-- **通用**：「界面与显示」中切换浅色 / 深色 / 跟随系统外观与界面语言；「功能」分组集中管理开机自启、静默启动与关闭最小化。
+- **仿微信双栏独立设置窗口**：620×490 紧凑独立窗口（`SettingsWindow`），左侧整行选中菜单分为 **通用 / 快捷键 / 数据存储 / 关于**；仅按住标题栏可拖动，支持最小化与关闭，切换时与主窗口保持水平中心对齐、不抖动。
+- **通用**：「界面与显示」中切换浅色 / 深色 / 跟随系统外观、界面语言与主题色；「功能」分组集中管理开机自启、静默启动与关闭最小化。
 - **快捷键**：独立菜单管理吸管取色全局快捷键，点击按钮即可录制新组合键（按 `Esc` 或点击外部取消录制）。
-- **数据存储**：顶部展示历史颜色条数与方形只读色块（不抢占当前色），下方卡片式管理主页展示颜色格式（已选计数、重置与绿色主色保存按钮）。
+- **数据存储**：顶部展示历史颜色条数与方形只读色块（不抢占当前色），下方卡片式管理主页展示颜色格式（已选计数，重置为紧凑默认按钮，保存按钮使用主题色背景且无边框，悬停时背景加深）。
 - **关于**：版本信息与「检查更新」（跳转 Releases）、「查看帮助」（打开项目说明），底部提供字体许可、图标许可、源代码与意见反馈入口及版权信息。
 - **多语言可扩展**：内置简体中文、繁體中文、English；界面文案保存在 exe 同目录 `Config\Language\*.json` 中可直接修改，新增带 `"LanguageName"` 字段的 JSON 文件会自动出现在语言下拉框中，缺失条目自动回退。
 - **桌面集成与单实例**：支持窗口置顶、开机自启（`--startup`）、独立静默启动与关闭最小化到托盘（静默启动与关闭最小化互不影响）；重复双击 exe 只会激活已有窗口，不会重复启动进程。
@@ -64,8 +64,8 @@
 
 | 文件 | 大小参考 | 运行要求 | 对应源码 |
 | --- | :---: | --- | --- |
-| [`ColorPicker-1.0.2-win-x64.zip`](https://github.com/BlueCat-TY/ColorPicker/releases/download/v1.0.2/ColorPicker-1.0.2-win-x64.zip) | 约 0.31 MB | 需已安装 .NET 10 Desktop Runtime x64 | [v1.0.2](https://github.com/BlueCat-TY/ColorPicker/tree/v1.0.2) |
-| [`ColorPicker-1.0.2-win-x64-self-contained.zip`](https://github.com/BlueCat-TY/ColorPicker/releases/download/v1.0.2/ColorPicker-1.0.2-win-x64-self-contained.zip) | 约 66.84 MB | 自带 .NET 10 运行时，无需额外安装 | [v1.0.2](https://github.com/BlueCat-TY/ColorPicker/tree/v1.0.2) |
+| [`ColorPicker-1.0.3-win-x64.zip`](https://github.com/BlueCat-TY/ColorPicker/releases/download/v1.0.3/ColorPicker-1.0.3-win-x64.zip) | 约 0.32 MB | 需已安装 .NET 10 Desktop Runtime x64 | [v1.0.3](https://github.com/BlueCat-TY/ColorPicker/tree/v1.0.3) |
+| [`ColorPicker-1.0.3-win-x64-self-contained.zip`](https://github.com/BlueCat-TY/ColorPicker/releases/download/v1.0.3/ColorPicker-1.0.3-win-x64-self-contained.zip) | 约 66.84 MB | 自带 .NET 10 运行时，无需额外安装 | [v1.0.3](https://github.com/BlueCat-TY/ColorPicker/tree/v1.0.3) |
 
 使用步骤：
 

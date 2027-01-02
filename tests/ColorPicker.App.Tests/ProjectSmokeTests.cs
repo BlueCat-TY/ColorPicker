@@ -182,7 +182,7 @@ public class ProjectSmokeTests
                 Assert.Equal(Color.FromRgb(0x15, 0xAC, 0x70), settingsAccentBefore);
                 Assert.Equal(settingsAccentBefore, settingsAccentAfter);
                 Assert.NotEqual(dynamicAccent, settingsAccentAfter);
-                Assert.Equal(Color.FromRgb(0x43, 0x43, 0x43), copyAccentAfter);
+                Assert.Equal(Color.FromRgb(0x15, 0xAC, 0x70), copyAccentAfter);
                 Assert.Equal(Color.FromArgb(0xCC, 0xE8, 0xED, 0xE9), Assert.IsType<SolidColorBrush>(app.TryFindResource("CopyButtonHoverBackgroundBrush")).Color);
                 Assert.Equal(Color.FromRgb(0x4A, 0xB8, 0x63), Assert.IsType<SolidColorBrush>(app.TryFindResource("CopySuccessForegroundBrush")).Color);
                 Assert.Null(app.TryFindResource("CopySuccessBackgroundBrush"));
@@ -191,7 +191,7 @@ public class ProjectSmokeTests
                 var darkSettingsAccent = Assert.IsType<SolidColorBrush>(
                     app.TryFindResource("SettingsAccentBrush")).Color;
                 Assert.Equal(Color.FromRgb(0x0D, 0xA8, 0x69), darkSettingsAccent);
-                Assert.Equal(Color.FromRgb(0xF2, 0xF2, 0xF2), Assert.IsType<SolidColorBrush>(app.TryFindResource("CopyButtonAccentBrush")).Color);
+                Assert.Equal(Color.FromRgb(0x0D, 0xA8, 0x69), Assert.IsType<SolidColorBrush>(app.TryFindResource("CopyButtonAccentBrush")).Color);
                 Assert.Equal(Color.FromArgb(0x26, 0xFF, 0xFF, 0xFF), Assert.IsType<SolidColorBrush>(app.TryFindResource("CopyButtonHoverBackgroundBrush")).Color);
                 Assert.Equal(Color.FromRgb(0x4A, 0xB8, 0x63), Assert.IsType<SolidColorBrush>(app.TryFindResource("CopySuccessForegroundBrush")).Color);
                 Assert.Null(app.TryFindResource("CopySuccessBackgroundBrush"));
@@ -210,7 +210,7 @@ public class ProjectSmokeTests
                     Color.FromRgb(0xEE, 0xEE, 0xF0),
                     Assert.IsType<SolidColorBrush>(app.TryFindResource("SettingsSidebarBrush")).Color);
                 Assert.Equal(
-                    Color.FromRgb(0x19, 0xC8, 0x82),
+                    Color.FromRgb(0x15, 0xAC, 0x70),
                     Assert.IsType<SolidColorBrush>(app.TryFindResource("SettingsDropdownBadgeBrush")).Color);
 
                 foreach (var key in new[]
@@ -245,6 +245,7 @@ public class ProjectSmokeTests
                 Assert.NotNull(view.FindName("ShortcutButton"));
                 Assert.IsType<ComboBox>(view.FindName("ThemeComboBox"));
                 Assert.IsType<ComboBox>(view.FindName("LanguageComboBox"));
+                Assert.IsType<ComboBox>(view.FindName("AccentColorComboBox"));
                 Assert.IsType<CheckBox>(view.FindName("StartupToggle"));
                 Assert.IsType<CheckBox>(view.FindName("SilentStartupToggle"));
                 Assert.IsType<CheckBox>(view.FindName("TrayToggle"));
@@ -280,7 +281,7 @@ public class ProjectSmokeTests
                         .Value);
                 var generalPanel = Assert.IsType<StackPanel>(generalPage.Content);
                 var generalRows = generalPanel.Children.OfType<Grid>().ToArray();
-                Assert.Equal(5, generalRows.Length);
+                Assert.Equal(6, generalRows.Length);
                 Assert.All(generalRows, row => Assert.Equal(48d, row.MinHeight));
 
                 shortcutsNav.IsChecked = true;
@@ -336,20 +337,12 @@ public class ProjectSmokeTests
 
                 var resetFormatsButton = Assert.IsType<Button>(view.FindName("ResetFormatsButton"));
                 Assert.Same(app.FindResource("SettingsCompactButtonStyle"), resetFormatsButton.Style);
-                var resetContent = Assert.IsType<StackPanel>(resetFormatsButton.Content);
-                Assert.Same(view.FindName("ResetFormatsIcon"), resetContent.Children[0]);
-                Assert.Same(
-                    app.FindResource("SettingsCompactButtonIconStyle"),
-                    Assert.IsType<Path>(resetContent.Children[0]).Style);
-                Assert.IsType<TextBlock>(resetContent.Children[1]);
+                Assert.IsType<string>(resetFormatsButton.Content);
+                Assert.Null(view.FindName("ResetFormatsIcon"));
                 var saveFormatsButton = Assert.IsType<Button>(view.FindName("SaveFormatsButton"));
                 Assert.Same(app.FindResource("SettingsCompactPrimaryButtonStyle"), saveFormatsButton.Style);
-                var saveContent = Assert.IsType<StackPanel>(saveFormatsButton.Content);
-                Assert.Same(view.FindName("SaveFormatsIcon"), saveContent.Children[0]);
-                Assert.Same(
-                    app.FindResource("SettingsCompactButtonIconStyle"),
-                    Assert.IsType<Path>(saveContent.Children[0]).Style);
-                Assert.IsType<TextBlock>(saveContent.Children[1]);
+                Assert.IsType<string>(saveFormatsButton.Content);
+                Assert.Null(view.FindName("SaveFormatsIcon"));
                 var hintRuns = formatHint.Inlines.OfType<Run>().ToArray();
                 Assert.Equal(2, hintRuns.Length);
                 Assert.All(hintRuns, run =>
@@ -386,8 +379,8 @@ public class ProjectSmokeTests
                 Assert.Equal(28d, GetStyleHeight("ActionButtonStyle"));
                 Assert.Equal(28d, GetStyleHeight("SettingsSecondaryButtonStyle"));
                 Assert.Equal(28d, GetStyleHeight("SettingsPrimaryButtonStyle"));
-                Assert.Equal(24d, GetStyleHeight("SettingsCompactButtonStyle"));
-                Assert.Equal(24d, GetStyleHeight("SettingsCompactPrimaryButtonStyle"));
+                Assert.Equal(22d, GetStyleHeight("SettingsCompactButtonStyle"));
+                Assert.Equal(22d, GetStyleHeight("SettingsCompactPrimaryButtonStyle"));
                 Assert.Equal(20d, GetStyleHeight("ToggleSwitchStyle"));
 
                 var primaryButtonStyle = Assert.IsType<Style>(app.FindResource("SettingsPrimaryButtonStyle"));
@@ -399,12 +392,12 @@ public class ProjectSmokeTests
                             .Single(setter => setter.Property == Control.BackgroundProperty)
                             .Value).ResourceKey);
                 Assert.Equal(
-                    Colors.White,
-                    Assert.IsType<SolidColorBrush>(
+                    "SettingsAccentForegroundBrush",
+                    Assert.IsType<DynamicResourceExtension>(
                         primaryButtonStyle.Setters
                             .OfType<Setter>()
                             .Single(setter => setter.Property == Control.ForegroundProperty)
-                            .Value).Color);
+                            .Value).ResourceKey);
 
                 var pageTitleStyle = Assert.IsType<Style>(app.FindResource("SettingsPageTitleTextStyle"));
                 Assert.Equal(
@@ -416,13 +409,88 @@ public class ProjectSmokeTests
                 var groupTitleStyle = Assert.IsType<Style>(app.FindResource("SettingsGroupTitleTextStyle"));
                 Assert.Same(pageTitleStyle, groupTitleStyle.BasedOn);
                 Assert.Equal(
-                    "SettingsAccentBrush",
+                    "SettingsAccentTextBrush",
                     Assert.IsType<DynamicResourceExtension>(
                         groupTitleStyle.Setters
                             .OfType<Setter>()
                             .Single(setter => setter.Property == TextBlock.ForegroundProperty)
                             .Value).ResourceKey);
 
+                var groupHeaderStyle = Assert.IsType<Style>(app.FindResource("SettingsGroupHeaderStyle"));
+                Assert.Equal(
+                    Colors.Transparent,
+                    Assert.IsType<SolidColorBrush>(
+                        groupHeaderStyle.Setters
+                            .OfType<Setter>()
+                            .Single(setter => setter.Property == Border.BackgroundProperty)
+                            .Value).Color);
+                var groupAccentBarStyle = Assert.IsType<Style>(app.FindResource("SettingsGroupAccentBarStyle"));
+                Assert.Equal(
+                    "SettingsAccentBrush",
+                    Assert.IsType<DynamicResourceExtension>(
+                        groupAccentBarStyle.Setters
+                            .OfType<Setter>()
+                            .Single(setter => setter.Property == Border.BackgroundProperty)
+                            .Value).ResourceKey);
+                var navStyle = Assert.IsType<Style>(app.FindResource("SettingsNavItemStyle"));
+                var navTemplate = Assert.IsType<ControlTemplate>(
+                    navStyle.Setters
+                        .OfType<Setter>()
+                        .Single(setter => setter.Property == Control.TemplateProperty)
+                        .Value);
+                var navChrome = Assert.IsType<Border>(navTemplate.LoadContent());
+                Assert.Equal(new CornerRadius(0), navChrome.CornerRadius);
+                Assert.All(
+                    AccentColorCatalog.Available(isDark: false),
+                    accent =>
+                    {
+                        var accentColor = AccentColorCatalog.GetColor(accent, isDark: false);
+                        var settingsBackground = Color.FromRgb(0xFA, 0xFA, 0xFA);
+                        Assert.True(
+                            AccentColorCatalog.ContrastRatio(accentColor, settingsBackground) >= 2.5,
+                            $"{accent.Id} light accent contrast is too low.");
+                        Assert.Equal(accentColor, AccentColorCatalog.ResolveTextColor(accentColor, settingsBackground));
+                    });
+                ThemeService.ApplyTheme(AppTheme.Light, persist: false);
+                Assert.Equal(
+                    Color.FromRgb(0x15, 0xAC, 0x70),
+                    Assert.IsType<SolidColorBrush>(app.TryFindResource("SettingsAccentBrush")).Color);
+                Assert.Equal(
+                    Color.FromRgb(0xCA, 0xCC, 0xCE),
+                    Assert.IsType<SolidColorBrush>(app.TryFindResource("CopyIconBrush")).Color);
+                Assert.Equal(
+                    Color.FromRgb(0x15, 0xAC, 0x70),
+                    Assert.IsType<SolidColorBrush>(app.TryFindResource("CopyButtonAccentBrush")).Color);
+                Assert.DoesNotContain(AccentColorCatalog.All, accent => accent.Id == "neon-lime");
+                Assert.Same(AccentColorCatalog.Default, AccentColorCatalog.Resolve("neon-lime"));
+
+                ThemeService.ApplyTheme(AppTheme.Dark, persist: false);
+                Assert.Equal(
+                    Color.FromRgb(0x0D, 0xA8, 0x69),
+                    Assert.IsType<SolidColorBrush>(app.TryFindResource("SettingsAccentBrush")).Color);
+                var compactPrimaryStyle = Assert.IsType<Style>(app.FindResource("SettingsCompactPrimaryButtonStyle"));
+                Assert.Equal(
+                    "SettingsAccentBrush",
+                    Assert.IsType<DynamicResourceExtension>(
+                        compactPrimaryStyle.Setters
+                            .OfType<Setter>()
+                            .Single(setter => setter.Property == Control.BackgroundProperty)
+                            .Value).ResourceKey);
+                Assert.Equal(
+                    "SettingsAccentForegroundBrush",
+                    Assert.IsType<DynamicResourceExtension>(
+                        compactPrimaryStyle.Setters
+                            .OfType<Setter>()
+                            .Single(setter => setter.Property == Control.ForegroundProperty)
+                            .Value).ResourceKey);
+                Assert.Equal(
+                    Color.FromRgb(0x74, 0x7C, 0x77),
+                    Assert.IsType<SolidColorBrush>(app.TryFindResource("CopyIconBrush")).Color);
+                Assert.Equal(
+                    Color.FromRgb(0x0D, 0xA8, 0x69),
+                    Assert.IsType<SolidColorBrush>(app.TryFindResource("CopyButtonAccentBrush")).Color);
+                ThemeService.ApplyAccentColor(AccentColorCatalog.Default, persist: false);
+                ThemeService.ApplyTheme(AppTheme.Light, persist: false);
                 var closeRequested = 0;
                 var minimizeRequested = 0;
                 view.CloseRequested += (_, _) => closeRequested++;
